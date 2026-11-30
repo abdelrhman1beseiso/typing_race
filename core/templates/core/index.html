@@ -4,540 +4,305 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Touch Typing Test</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try { if (localStorage.getItem('typing.theme') === '"light"') document.documentElement.classList.add('light'); } catch (_) {}</script>
   <style>
-    :root { --bg:#10130f; --surface:#181d17; --surface-2:#22291f; --border:#343d30; --text:#e6e9df; --text-muted:#929b87; --accent:#d6f36a; --accent-dim:#303b21; --success:#b6e36c; --error:#ff806d; --error-dim:#401e19; --warn:#e7be61; --mono:'IBM Plex Mono',monospace; --sans:'Inter',sans-serif; --radius:14px; --transition:.18s ease; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(ellipse at 50% -25%,#354029 0,transparent 50%),var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; }
-    header { min-height:68px; padding:0 clamp(1rem,5vw,4rem); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff12; }
-    header .logo { color:var(--accent); font:600 .9rem var(--mono); letter-spacing:.06em; text-transform:uppercase; }
-    header .clock { color:var(--text-muted); font: .8rem var(--mono); }
-    main { width:min(920px,calc(100% - 2rem)); margin:0 auto; padding:clamp(2rem,7vh,5rem) 0 3rem; display:flex; flex-direction:column; align-items:stretch; gap:1.1rem; }
-    .race-panel { order:-1; text-align:center; padding:0 0 1.4rem; }
-    .race-panel h2 { font-size:clamp(2.2rem,7vw,4.3rem); letter-spacing:-.07em; line-height:1; margin:0 0 .8rem; font-weight:600; }
-    .race-panel h2 em { color:var(--accent); font-style:normal; }
-    #identity-label { color:var(--text-muted); margin:.25rem 0 1rem; }
-    .race-panel button, .race-panel a { font:inherit; }
-    .race-panel button { border:1px solid var(--border); color:var(--text); background:var(--surface-2); padding:.65rem .95rem; margin:.25rem; border-radius:999px; cursor:pointer; text-decoration:none; transition:transform var(--transition),border-color var(--transition),background var(--transition); }
-    .race-panel button:hover { transform:translateY(-2px); border-color:var(--accent); }
-    #guest-choice, #account-choice { font-size:.86rem; }
-    .identity-choice { display:inline-flex; align-items:center; gap:.5rem; }
-    #launch-race { display:block; margin:1.1rem auto .9rem; padding:.9rem 2rem; background:var(--accent); color:#1c2413; border:0; font-weight:700; font-size:1rem; box-shadow:0 8px 35px #d6f36a24; }
-    #launch-race:disabled { opacity:.35; cursor:not-allowed; transform:none; }
-    .mode-options { display:flex; justify-content:center; flex-wrap:wrap; gap:.7rem; margin:.8rem auto; }
-    .mode-card { min-width:190px; text-align:left; border-radius:12px!important; padding:1rem 1.2rem!important; background:#191f18!important; }
-    .mode-card strong { display:block; font-size:1rem; margin-bottom:.35rem; }
-    .mode-card small { display:block; color:var(--text-muted); }
-    #friend-options { margin:1rem auto; }
-    #room-code { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:.65rem .9rem; width:150px; text-transform:uppercase; }
-    #room-status { min-height:1.3em; color:var(--accent); font: .8rem var(--mono); }
-    .room-share-card { width:min(560px,100%); margin:1rem auto 1.3rem; padding:1.1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; border:1px solid #d6f36a55; border-radius:14px; background:linear-gradient(115deg,#252e1e,#1b2118); box-shadow:0 12px 38px #0003; }
-    .room-share-copy { min-width:0; }
-    .room-share-label { display:block; margin-bottom:.35rem; font: .64rem var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--text-muted); }
-    .room-share-code { display:block; color:var(--accent); font:700 1.45rem var(--mono); letter-spacing:.16em; font-variant-numeric:tabular-nums; }
-    .room-share-hint { color:var(--text-muted); font-size:.77rem; margin-top:.3rem; }
-    .solo-room-note { width:min(560px,100%); margin:1rem auto; padding:.8rem; border:1px solid var(--border); border-radius:10px; color:var(--text-muted); background:var(--surface); }
-    #copy-room-code { flex:none; background:var(--accent)!important; color:#1c2413!important; font-size:.8rem; font-weight:700; }
-    #race-list { width:min(560px,100%); margin:1rem auto; text-align:left; list-style:none; padding:0; color:var(--text-muted); display:grid; gap:.55rem; }
-    .racer-row { display:grid; grid-template-columns:minmax(120px,1fr) auto auto; align-items:center; gap:.9rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:11px; background:var(--surface); }
-    .racer-name { color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .racer-progress { color:var(--text-muted); font:.78rem var(--mono); font-variant-numeric:tabular-nums; }
-    .racer-metrics { display:flex; gap:.7rem; color:var(--accent); font:.76rem var(--mono); white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .race-lobby { width:min(560px,100%); margin:.5rem auto 1rem; padding:1rem 1.1rem; border:1px solid #d6f36a33; border-radius:12px; background:#d6f36a0b; }
-    #lobby-message { margin:0 0 .75rem; color:var(--text-muted); font-size:.88rem; }
-    #host-start-race { padding:.75rem 1.3rem; border:0; border-radius:999px; color:#18200f; background:var(--accent); font-weight:700; box-shadow:0 8px 24px #d6f36a20; }
-    #change-race-quote { padding:.75rem 1.1rem; border:1px solid var(--border); border-radius:999px; color:var(--text); background:var(--surface-2); font-weight:600; }
-    #change-race-quote:hover:not(:disabled) { border-color:var(--accent); }
-    #change-race-quote:disabled, #host-start-race:disabled { opacity:.55; cursor:wait; }
-    .lobby-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.35rem; }
-    .progress-track { position:relative; width:clamp(120px,25vw,210px); height:26px; overflow:hidden; border:1px solid var(--border); border-radius:999px; background:var(--surface-2); }
-    .progress-fill { position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:linear-gradient(90deg,#a7cc43,var(--accent)); transition:width .35s ease; }
-    .progress-value { position:absolute; inset:0; display:grid; place-items:center; color:var(--text); font:600 .68rem var(--mono); font-variant-numeric:tabular-nums; text-shadow:0 1px 3px #0008; }
-    .text-box { position:relative; width:100%; max-width:none; min-height:200px; padding:2rem clamp(1.2rem,5vw,3rem); border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(140deg,#1b201a,#151914); overflow:hidden; }
-    .text-box-label { color:var(--accent); font: .68rem var(--mono); text-transform:uppercase; letter-spacing:.14em; margin-bottom:1rem; }
-    #text-display { font:clamp(1.1rem,2.2vw,1.55rem)/1.9 var(--mono); color:#c7cebd; word-break:break-word; min-height:4rem; transition:filter .45s ease,opacity .45s ease; }
-    .text-box.locked #text-display { filter:blur(7px); opacity:.52; user-select:none; }
-    .text-box.locked::after { content:'YOUR TEXT IS WAITING'; position:absolute; inset:auto 0 1.3rem; text-align:center; color:#d6f36a88; font: .65rem var(--mono); letter-spacing:.2em; pointer-events:none; }
-    #text-display .char-correct { color:var(--success); } #text-display .char-incorrect { color:var(--error); text-decoration:underline; } #text-display .char-pending { color:var(--text-muted); }
-    .input-wrap, .status-bar, #results-card { max-width:none; width:100%; }
-    #input-field { padding:1rem 1.2rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font:1rem var(--mono); }
-    #input-field:focus { border-color:var(--accent); }
-    #input-field:disabled { opacity:.38; }
-    .status-bar { border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:.8rem 1rem; font:.8rem var(--mono); }
-    #wpm-text { color:var(--accent); }
-    #results-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.3rem; text-align:center; }
-    footer { color:var(--text-muted); padding:1rem; display:flex; justify-content:center; gap:1rem; font-size:.75rem; }
-    .keybind kbd { font: .7rem var(--mono); border:1px solid var(--border); background:var(--surface); border-radius:4px; padding:.2rem .4rem; color:var(--accent); }
-    body.light { --bg:#e9ecdf; --surface:#f7f8f1; --surface-2:#e2e7d5; --border:#c7cfb7; --text:#252b20; --text-muted:#737d67; --accent:#536b27; --accent-dim:#d8e1c3; }
-    @media(max-width:600px) { main { padding-top:2.5rem; } .race-panel h2 { font-size:2.7rem; } .mode-options { flex-direction:column; align-items:stretch; } .mode-card { width:100%; } .text-box { min-height:180px; } }
     /* ── Design tokens ─────────────────────────────────────────── */
     :root {
-      --bg:          #0f1117;
-      --surface:     #181b24;
-      --surface-2:   #1e2130;
-      --border:      #2a2f42;
-      --text:        #c8cfe8;
-      --text-muted:  #5a6285;
-      --accent:      #5b8af0;
-      --accent-dim:  #1e2d55;
-      --success:     #4ade80;
-      --error:       #f87171;
-      --error-dim:   #3b1010;
-      --warn:        #fbbf24;
-      --mono:        'IBM Plex Mono', monospace;
-      --sans:        'Inter', sans-serif;
-      --radius:      6px;
-      --transition:  0.15s ease;
+      --bg:#10130f; --surface:#181d17; --surface-2:#22291f; --border:#343d30;
+      --text:#e6e9df; --text-muted:#929b87; --pending:#7b846f;
+      --accent:#d6f36a; --accent-ink:#1c2413; --accent-soft:rgba(214,243,106,.09); --accent-line:rgba(214,243,106,.38);
+      --glow:#354029; --card-a:#1b201a; --card-b:#151914;
+      --success:#b6e36c; --error:#ff806d; --error-dim:#401e19; --warn:#e7be61;
+      --shadow:0 18px 55px rgba(0,0,0,.28);
+      --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
+      --radius:14px; --transition:.18s ease;
+      color-scheme:dark;
+    }
+    html.light {
+      --bg:#eef0e6; --surface:#fbfcf7; --surface-2:#e5e9da; --border:#cdd5bd;
+      --text:#232920; --text-muted:#6b7560; --pending:#949c86;
+      --accent:#4f6a1d; --accent-ink:#ffffff; --accent-soft:rgba(79,106,29,.08); --accent-line:rgba(79,106,29,.35);
+      --glow:#d7e3b4; --card-a:#fdfdf9; --card-b:#f3f6eb;
+      --success:#3f7d1f; --error:#c2412c; --error-dim:#fbe4df; --warn:#a46a00;
+      --shadow:0 18px 45px rgba(40,50,20,.10);
+      color-scheme:light;
     }
 
-    /* ── Reset & base ──────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ── Header (mirrors Textual's Header widget) ──────────────── */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem 1.5rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    header .logo {
-      font-family: var(--mono);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: -0.01em;
-    }
-
-    header .clock {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* ── Main layout ───────────────────────────────────────────── */
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 1.5rem;
-      gap: 1.5rem;
-    }
-
-    /* ── Text display box (mirrors TextBox widget) ─────────────── */
-    /*
-      Textual: yield Static("Loading initial text...", id="text_display")
-      Web:     <div id="text-display"> with character-level spans
-    */
-    .text-box {
-      width: 100%;
-      max-width: 720px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem 2rem;
-      min-height: 7rem;
-    }
-
-    .text-box-label {
-      font-size: 0.7rem;
-      font-family: var(--mono);
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 0.75rem;
-    }
-
-    #text-display {
-      font-family: var(--mono);
-      font-size: 1.25rem;
-      line-height: 1.75;
-      color: var(--text-muted);
-      word-break: break-word;
-      min-height: 2.5rem;
-    }
-
-    /* Character coloring during typing */
-    #text-display .char-correct  { color: var(--success); }
-    #text-display .char-incorrect { color: var(--error); text-decoration: underline; }
-    #text-display .char-pending  { color: var(--text-muted); }
-    #text-display .char-cursor   {
-      border-left: 2px solid var(--accent);
-      margin-left: -1px;
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% { border-color: transparent; }
-    }
-
-    /* ── Input field ───────────────────────────────────────────── */
-    /*
-      Textual: yield Input(placeholder="Type here...", id="input_field")
-      + CSS:   Input.error { background: $error 20%; border: heavy $error; }
-    */
-    .input-wrap {
-      width: 100%;
-      max-width: 720px;
-    }
-
-    #input-field {
-      width: 100%;
-      padding: 0.85rem 1rem;
-      font-family: var(--mono);
-      font-size: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      outline: none;
-      transition: border-color var(--transition), background var(--transition);
-      caret-color: var(--accent);
-    }
-
-    #input-field::placeholder { color: var(--text-muted); }
-
-    #input-field:focus {
-      border-color: var(--accent);
-    }
-
-    /* Mirrors: Input.error { background: $error 20%; border: heavy $error; } */
-    #input-field.error {
-      background: var(--error-dim);
-      border-color: var(--error);
-      color: var(--error);
-    }
-
-    #input-field:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* ── Status bar (mirrors StatusBar widget) ─────────────────── */
-    /*
-      Textual:
-        StatusBar { height: 1; background: $accent; }
-        reactive status → watch_status() changes color
-        reactive wpm    → watch_wpm()    updates text
-    */
-    .status-bar {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--accent-dim);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.5rem 1rem;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-    }
-
-    #status-text { display: flex; align-items: center; gap: 0.5rem; }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      flex-shrink: 0;
-      transition: background var(--transition);
-    }
-
-    /* watch_status() color logic ported */
-    .status-dot.ready     { background: var(--text-muted); }
-    .status-dot.typing    { background: var(--warn); }
-    .status-dot.completed { background: var(--success); }
-    .status-dot.loading   { background: var(--accent); animation: pulse 1s infinite; }
-
-    @keyframes pulse { 50% { opacity: 0.3; } }
-
-    #status-label { color: var(--text); }
-    #wpm-text { color: var(--success); font-weight: 600; }
-
-    /* ── Results card (shown on completion) ───────────────────── */
-    #results-card {
-      display: none;
-      width: 100%;
-      max-width: 720px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 2rem;
-      text-align: center;
-    }
-
-    #results-card.visible { display: block; }
-
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      margin-top: 0.75rem;
-    }
-
-    .result-item .value {
-      font-family: var(--mono);
-      font-size: 2rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .result-item .label {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-top: 0.2rem;
-    }
-
-    /* ── Footer / keybindings (mirrors Textual's Footer widget) ── */
-    /*
-      Textual BINDINGS:
-        ("r", "reset",      "Reset the test")
-        ("g", "regenerate", "Generate new text")
-        ("d", "toggle_dark","Toggle theme")
-        ("q", "quit",       "Quit the app")
-      Web: same keys, no 'q' quit (browser handles that)
-    */
-    footer {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      padding: 0.75rem 1.5rem;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .keybind {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .keybind kbd {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0.1rem 0.35rem;
-      color: var(--accent);
-    }
-    .race-panel { width:100%; max-width:720px; padding:1rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
-    .race-panel input, .race-panel button { padding:.6rem; margin:.25rem; border-radius:4px; }
-    .race-panel button { background:var(--accent); color:white; border:0; cursor:pointer; }
-    #race-list { padding-left:1.5rem; line-height:1.8; }
-
-    /* ── Light theme (mirrors toggle_dark) ────────────────────── */
-    body.light {
-      --bg:          #f5f6fa;
-      --surface:     #ffffff;
-      --surface-2:   #eef0f7;
-      --border:      #d0d5e8;
-      --text:        #1e2130;
-      --text-muted:  #8a93b5;
-      --accent-dim:  #dce6fc;
-    }
-
-    /* ── Responsive ────────────────────────────────────────────── */
-    @media (max-width: 600px) {
-      #text-display { font-size: 1rem; }
-      .results-grid { grid-template-columns: 1fr 1fr; }
-    }
-    /* Keep the race desk treatment authoritative over the original demo styles. */
-    body { background:radial-gradient(ellipse at 50% -25%,#354029 0,transparent 50%),var(--bg); }
-    header { background:transparent; border-color:#ffffff12; padding:0 clamp(1rem,5vw,4rem); }
-    main { width:min(920px,calc(100% - 2rem)); margin:0 auto; padding:clamp(2rem,7vh,5rem) 0 3rem; }
-    .race-panel { order:-1; max-width:none; padding:0 0 1.4rem; border:0; background:transparent; text-align:center; }
-    .race-panel h2 { font-size:clamp(2.2rem,7vw,4.3rem); letter-spacing:-.07em; line-height:1; margin:0 0 .8rem; font-weight:600; }
-    .race-panel h2 em { color:var(--accent); font-style:normal; }
-    .race-panel button { border:1px solid var(--border); color:var(--text); background:var(--surface-2); padding:.65rem .95rem; margin:.25rem; border-radius:999px; cursor:pointer; transition:transform var(--transition),border-color var(--transition); }
-    .race-panel button:hover { transform:translateY(-2px); border-color:var(--accent); }
-    #launch-race { display:block; margin:1.1rem auto .9rem; padding:.9rem 2rem; background:var(--accent); color:#1c2413; border:0; font-weight:700; font-size:1rem; box-shadow:0 8px 35px #d6f36a24; }
-    #launch-race:disabled { opacity:.35; cursor:not-allowed; transform:none; }
-    .mode-options { display:flex; justify-content:center; flex-wrap:wrap; gap:.7rem; margin:.8rem auto; }
-    .mode-card { min-width:190px; text-align:left; border-radius:12px!important; padding:1rem 1.2rem!important; background:#191f18!important; }
-    .mode-card strong,.mode-card small { display:block; } .mode-card small { color:var(--text-muted); margin-top:.3rem; }
-    #friend-options { margin:1rem auto; }
-    #room-code { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:.65rem .9rem; width:150px; text-transform:uppercase; }
-    #room-status { min-height:0; color:var(--accent); font: .8rem var(--mono); }
-    .room-share-card { width:min(560px,100%); margin:1rem auto 1.3rem; padding:1.1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; border:1px solid #d6f36a55; border-radius:14px; background:linear-gradient(115deg,#252e1e,#1b2118); box-shadow:0 12px 38px #0003; }
-    .room-share-label { display:block; margin-bottom:.35rem; font:.64rem var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--text-muted); }
-    .room-share-code { display:block; color:var(--accent); font:700 1.45rem var(--mono); letter-spacing:.16em; font-variant-numeric:tabular-nums; }
-    .room-share-hint { color:var(--text-muted); font-size:.77rem; margin-top:.3rem; }
-    #copy-room-code { flex:none; background:var(--accent)!important; color:#1c2413!important; font-size:.8rem; font-weight:700; }
-    #race-list { width:min(560px,100%); max-width:none; margin:1rem auto; text-align:left; list-style:none; padding:0; color:var(--text-muted); display:grid; gap:.55rem; }
-    .racer-row { display:grid; grid-template-columns:minmax(120px,1fr) auto auto; align-items:center; gap:.9rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:11px; background:var(--surface); }
-    .racer-name { color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .racer-progress,.racer-metrics { font:.76rem var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .racer-progress { color:var(--text-muted); }
-    .racer-metrics { display:flex; gap:.7rem; color:var(--accent); }
-    .status-dot.waiting { background:var(--warn); animation:pulse 1.4s infinite; }
-    .text-box { position:relative; max-width:none; min-height:200px; padding:2rem clamp(1.2rem,5vw,3rem); border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(140deg,#1b201a,#151914); overflow:hidden; }
-    .text-box.locked #text-display { filter:blur(7px); opacity:.52; user-select:none; }
-    .text-box.locked::after { content:'YOUR TEXT IS WAITING'; position:absolute; inset:auto 0 1.3rem; text-align:center; color:#d6f36a88; font: .65rem var(--mono); letter-spacing:.2em; pointer-events:none; }
-    .input-wrap,.status-bar,#results-card { max-width:none; }
-    #input-field { padding:1rem 1.2rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; font:1rem var(--mono); }
-    .status-bar { border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:.8rem 1rem; }
-    footer { background:transparent; border-top:1px solid #ffffff12; }
-    @media(max-width:600px) { .race-panel h2 { font-size:2.7rem; } .mode-options { flex-direction:column; align-items:stretch; } .mode-card { width:100%; } }
-    @media(max-width:560px) { .racer-row { grid-template-columns:minmax(0,1fr) auto; gap:.5rem; } .racer-name { grid-column:1; } .progress-track { grid-column:1; width:100%; } .racer-metrics { grid-column:2; grid-row:1/3; flex-direction:column; gap:.3rem; align-items:flex-end; } }
-    #race-countdown[hidden] { display:none; }
-    #race-countdown { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:1.5rem; background:radial-gradient(ellipse at 50% 42%,#29351f 0%,#121510 40%,#090b0a 100%); color:var(--text); backdrop-filter:blur(18px); animation:countdown-appear .25s ease-out both; }
-    .countdown-panel { width:min(440px,100%); padding:clamp(2rem,7vw,3.5rem) 1.5rem; border:1px solid #d6f36a44; border-radius:24px; background:linear-gradient(145deg,#1d241aee,#111510f2); box-shadow:0 30px 100px #0009,0 0 90px #d6f36a12; text-align:center; }
-    .countdown-kicker { margin:0 0 .65rem; color:var(--accent); font:600 .7rem var(--mono); letter-spacing:.24em; text-transform:uppercase; }
-    .countdown-title { margin:0; font-size:clamp(1.2rem,4vw,1.65rem); font-weight:500; letter-spacing:-.04em; }
-    .countdown-dial { position:relative; display:grid; place-items:center; width:clamp(190px,54vw,240px); aspect-ratio:1; margin:1.8rem auto 1.2rem; border:1px solid #d6f36a32; border-radius:50%; background:radial-gradient(circle,#d6f36a12 0 48%,transparent 49%); }
-    .countdown-dial::before,.countdown-dial::after { content:''; position:absolute; inset:10px; border:1px solid #d6f36a25; border-radius:50%; }
-    .countdown-dial::after { inset:-7px; border:1px dashed #d6f36a45; animation:countdown-spin 24s linear infinite; }
-    #countdown-number { color:var(--accent); font:600 clamp(6rem,25vw,9rem)/1 var(--mono); letter-spacing:-.1em; font-variant-numeric:tabular-nums; text-shadow:0 0 42px #d6f36a33; animation:countdown-number-in .24s cubic-bezier(.2,.8,.2,1) both; }
-    .countdown-caption { margin:0; color:var(--text-muted); font-size:.85rem; letter-spacing:.04em; }
-    @keyframes countdown-appear { from { opacity:0; } to { opacity:1; } }
-    @keyframes countdown-spin { to { transform:rotate(360deg); } }
-    @keyframes countdown-number-in { from { opacity:.25; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
-    @media(prefers-reduced-motion:reduce) { #race-countdown,.countdown-dial::after,#countdown-number { animation:none; } }
-    :root { --bg:#10130f; --surface:#181d17; --surface-2:#22291f; --border:#343d30; --text:#e6e9df; --text-muted:#929b87; --accent:#d6f36a; --accent-dim:#303b21; --success:#b6e36c; --error:#ff806d; --error-dim:#401e19; --warn:#e7be61; --mono:'IBM Plex Mono',monospace; --sans:'Inter',sans-serif; --radius:14px; --transition:.18s ease; }
-    body { color:var(--text); background:radial-gradient(ellipse at 50% -25%,#354029 0,transparent 50%),var(--bg); }
-    body.light { --bg:#e9ecdf; --surface:#f7f8f1; --surface-2:#e2e7d5; --border:#c7cfb7; --text:#252b20; --text-muted:#737d67; --accent:#536b27; --accent-dim:#d8e1c3; }
-    .text-box { box-shadow:0 18px 55px #0002; }
-    .text-box:not(.locked) { border-color:#d6f36a55; }
-    #input-field { transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
-    #input-field:focus { box-shadow:0 0 0 4px #d6f36a1c; }
-    #input-field:disabled { cursor:not-allowed; }
-    .mode-card { min-height:82px; box-shadow:0 8px 25px #0002; }
-    .racer-row { transition:border-color .2s ease,transform .2s ease; }
-    .racer-row:hover { border-color:#d6f36a55; transform:translateY(-1px); }
-    #results-card.visible { animation:card-in .3s ease both; }
-    @keyframes card-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    /* ── Base ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; display:flex; flex-direction:column; font-family:var(--sans); color:var(--text);
+      background:radial-gradient(ellipse at 50% -25%, var(--glow) 0, transparent 52%), var(--bg); transition:background-color var(--transition); }
+    button, input { font:inherit; color:inherit; }
+    button { cursor:pointer; }
+    a { color:var(--text-muted); }
+    a:hover { color:var(--accent); }
+    [hidden] { display:none !important; }
     :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    kbd { font:.7rem var(--mono); border:1px solid var(--border); background:var(--surface); border-radius:5px; padding:.12rem .4rem; color:var(--accent); }
+
+    /* ── Header ────────────────────────────────────────────────── */
+    header { min-height:64px; padding:0 clamp(1rem,5vw,4rem); display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--border); }
+    .logo { color:var(--accent); font:600 .9rem var(--mono); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
+    .header-tools { display:flex; align-items:center; gap:.75rem; }
+    .chip { font:.75rem var(--mono); color:var(--text-muted); border:1px solid var(--border); border-radius:999px; padding:.3rem .7rem; background:var(--surface); white-space:nowrap; }
+    .chip strong { color:var(--accent); }
+    .icon-btn { width:34px; height:34px; display:grid; place-items:center; font-size:1rem; line-height:1; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text); transition:border-color var(--transition); }
+    .icon-btn:hover { border-color:var(--accent); }
+    .clock { color:var(--text-muted); font:.8rem var(--mono); font-variant-numeric:tabular-nums; }
+
+    /* ── Layout ────────────────────────────────────────────────── */
+    main { flex:1; width:min(920px,calc(100% - 2rem)); margin:0 auto; padding:clamp(2rem,6vh,4.5rem) 0 3rem; display:flex; flex-direction:column; gap:1.1rem; }
+
+    /* ── Hero / race panel ─────────────────────────────────────── */
+    .race-panel { text-align:center; padding-bottom:1rem; }
+    .kicker { font:.7rem var(--mono); letter-spacing:.18em; color:var(--accent); text-transform:uppercase; margin-bottom:1rem; }
+    .race-panel h2 { font-size:clamp(2.4rem,7vw,4.3rem); letter-spacing:-.06em; line-height:1; margin-bottom:.8rem; font-weight:600; }
+    .race-panel h2 em { color:var(--accent); font-style:normal; }
+    #identity-label { color:var(--text-muted); margin:.25rem 0 1rem; }
+    body.in-room .hero-only { display:none !important; }
+    body.in-room .race-panel { padding-bottom:0; }
+
+    .pill { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.65rem 1.1rem; margin:.25rem; border-radius:999px; transition:transform var(--transition),border-color var(--transition),background var(--transition); }
+    .pill:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .pill.selected { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+    .btn-primary { border:0; border-radius:999px; padding:.75rem 1.3rem; background:var(--accent); color:var(--accent-ink); font-weight:700; box-shadow:0 8px 26px var(--accent-soft); transition:transform var(--transition),opacity var(--transition); }
+    .btn-primary:hover:not(:disabled) { transform:translateY(-2px); }
+    .btn-ghost { border:1px solid var(--border); border-radius:999px; padding:.75rem 1.1rem; background:var(--surface-2); color:var(--text); font-weight:600; transition:border-color var(--transition); }
+    .btn-ghost:hover:not(:disabled) { border-color:var(--accent); }
+    .btn-primary:disabled, .btn-ghost:disabled { opacity:.55; cursor:wait; }
+    .link-btn { background:none; border:0; color:var(--text-muted); text-decoration:underline; padding:.4rem; }
+    .link-btn:hover { color:var(--accent); }
+    .inline-form { display:inline; }
+    .account-links { color:var(--text-muted); font-size:.9rem; margin-top:.4rem; }
+
+    .signup-card { width:min(380px,100%); margin:1rem auto 0; padding:1.2rem; display:grid; gap:.75rem; text-align:left; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); }
+    .signup-card label { display:grid; gap:.3rem; font-size:.8rem; color:var(--text-muted); }
+    .signup-card input { padding:.65rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); }
+    .signup-card input:focus { outline:none; border-color:var(--accent); }
+    .form-errors { list-style:none; padding:.7rem .9rem; border:1px solid var(--error); border-radius:10px; background:var(--error-dim); color:var(--error); font-size:.82rem; display:grid; gap:.3rem; }
+
+    #race-actions .hint { color:var(--text-muted); font-size:.85rem; margin-top:1rem; }
+    .mode-options { display:flex; justify-content:center; flex-wrap:wrap; gap:.75rem; margin:.8rem auto; }
+    .mode-card { min-width:210px; min-height:84px; text-align:left; border:1px solid var(--border); border-radius:14px; padding:1rem 1.2rem; background:var(--surface); color:var(--text); box-shadow:var(--shadow); transition:transform var(--transition),border-color var(--transition); }
+    .mode-card:hover { transform:translateY(-3px); border-color:var(--accent); }
+    .mode-card strong { display:block; font-size:1rem; margin-bottom:.35rem; }
+    .mode-card strong span { color:var(--accent); }
+    .mode-card small { display:block; color:var(--text-muted); }
+    #friend-options { margin:1rem auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.4rem; }
+    #friend-options .or { color:var(--text-muted); padding:0 .3rem; }
+    #room-code { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:.65rem .9rem; width:150px; text-transform:uppercase; letter-spacing:.12em; font-family:var(--mono); text-align:center; }
+    #room-code:focus { outline:none; border-color:var(--accent); }
+    #room-status { color:var(--error); font:.8rem var(--mono); }
+
+    .room-share-card { width:min(560px,100%); margin:1rem auto; padding:1.1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; border:1px solid var(--accent-line); border-radius:14px; background:linear-gradient(115deg,var(--accent-soft),var(--surface)); box-shadow:var(--shadow); }
+    .room-share-copy { min-width:0; }
+    .room-share-label { display:block; margin-bottom:.35rem; font:.64rem var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--text-muted); }
+    .room-share-code { display:block; color:var(--accent); font:700 1.45rem var(--mono); letter-spacing:.16em; }
+    .room-share-hint { color:var(--text-muted); font-size:.77rem; margin-top:.3rem; }
+    .solo-room-note { width:min(560px,100%); margin:1rem auto; padding:.8rem; border:1px solid var(--border); border-radius:10px; color:var(--text-muted); background:var(--surface); }
+
+    .race-lobby { width:min(560px,100%); margin:.5rem auto 1rem; padding:1rem 1.1rem; border:1px solid var(--accent-line); border-radius:12px; background:var(--accent-soft); }
+    #lobby-message { margin-bottom:.75rem; color:var(--text-muted); font-size:.9rem; }
+    .lobby-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.45rem; }
+
+    #race-list { width:min(560px,100%); margin:1rem auto 0; text-align:left; list-style:none; display:grid; gap:.55rem; }
+    .racer-row { display:grid; grid-template-columns:2rem minmax(100px,1fr) auto auto; align-items:center; gap:.8rem; padding:.75rem 1rem; border:1px solid var(--border); border-radius:11px; background:var(--surface); }
+    .racer-row.me { border-color:var(--accent-line); background:linear-gradient(90deg,var(--accent-soft),var(--surface)); }
+    .racer-place { font:700 .85rem var(--mono); color:var(--text-muted); text-align:center; }
+    .racer-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .racer-name .you { font:.65rem var(--mono); color:var(--accent); margin-left:.35rem; letter-spacing:.08em; }
+    .racer-metrics { display:flex; gap:.7rem; color:var(--accent); font:.76rem var(--mono); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .progress-track { position:relative; width:clamp(110px,24vw,200px); height:24px; overflow:hidden; border:1px solid var(--border); border-radius:999px; background:var(--surface-2); }
+    .progress-fill { position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent-line),var(--accent)); transition:width .35s ease; }
+    .progress-value { position:absolute; inset:0; display:grid; place-items:center; font:600 .68rem var(--mono); font-variant-numeric:tabular-nums; color:var(--text); }
+
+    /* ── Quote box ─────────────────────────────────────────────── */
+    .text-box { position:relative; min-height:200px; padding:1.6rem clamp(1.2rem,5vw,3rem) 2rem; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(140deg,var(--card-a),var(--card-b)); box-shadow:var(--shadow); overflow:hidden; transition:border-color .3s ease; }
+    .text-box:not(.locked) { border-color:var(--accent-line); }
+    .text-box-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-bottom:1rem; font:.68rem var(--mono); text-transform:uppercase; letter-spacing:.14em; }
+    .text-box-label { color:var(--accent); }
+    #quote-meta { color:var(--text-muted); }
+    #text-display { font:clamp(1.1rem,2.2vw,1.5rem)/1.9 var(--mono); color:var(--pending); white-space:pre-wrap; overflow-wrap:break-word; min-height:4rem; transition:filter .45s ease,opacity .45s ease; }
+    #text-display .char-correct { color:var(--text); }
+    #text-display .char-incorrect { color:var(--error); background:var(--error-dim); border-radius:3px; }
+    #text-display .char-pending { color:var(--pending); }
+    #text-display .char-cursor { box-shadow:inset 2px 0 0 var(--accent); animation:blink 1s step-end infinite; }
+    #text-display .note { font-style:italic; color:var(--text-muted); }
+    #text-display .note.error { color:var(--error); }
+    #quote-author { margin-top:.8rem; color:var(--text-muted); font:.8rem var(--mono); text-align:right; }
+    .text-box.locked #text-display, .text-box.locked #quote-author { filter:blur(7px); opacity:.5; user-select:none; }
+    .text-box.locked::after { content:'YOUR TEXT IS WAITING'; position:absolute; inset:auto 0 1.3rem; text-align:center; color:var(--accent); opacity:.6; font:.65rem var(--mono); letter-spacing:.2em; pointer-events:none; }
+    .type-progress { position:absolute; left:0; right:0; bottom:0; height:3px; background:transparent; }
+    #type-progress-fill { display:block; height:100%; width:0; background:var(--accent); transition:width .2s ease; }
+    @keyframes blink { 50% { box-shadow:none; } }
+
+    /* ── Input & live stats ────────────────────────────────────── */
+    #input-field { width:100%; padding:1rem 1.2rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; color:var(--text); font:1rem var(--mono); caret-color:var(--accent); outline:none; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+    #input-field::placeholder { color:var(--text-muted); }
+    #input-field:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+    #input-field.error { background:var(--error-dim); border-color:var(--error); color:var(--error); box-shadow:0 0 0 4px var(--error-dim); }
+    #input-field:disabled { opacity:.45; cursor:not-allowed; }
+
+    .status-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1rem; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:.75rem 1rem; font:.8rem var(--mono); }
+    #status-text { display:flex; align-items:center; gap:.5rem; }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:var(--text-muted); flex-shrink:0; transition:background var(--transition); }
+    .status-dot.typing, .status-dot.go { background:var(--accent); }
+    .status-dot.completed { background:var(--success); }
+    .status-dot.fix-typo { background:var(--error); }
+    .status-dot.loading { background:var(--accent); animation:pulse 1s infinite; }
+    .status-dot.waiting, .status-dot.get-ready { background:var(--warn); animation:pulse 1.4s infinite; }
+    @keyframes pulse { 50% { opacity:.3; } }
+    .live-stats { display:flex; gap:1.2rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .live-stats b { color:var(--text); font-weight:600; }
+    .live-stats .stat-wpm b { color:var(--accent); }
+
+    /* ── Results ───────────────────────────────────────────────── */
+    #results-card { display:none; background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--radius); padding:1.4rem; text-align:center; box-shadow:var(--shadow); }
+    #results-card.visible { display:block; animation:card-in .3s ease both; }
+    .results-head { display:flex; justify-content:center; align-items:center; gap:.6rem; font-size:.85rem; color:var(--text-muted); }
+    #pb-badge { color:var(--accent-ink); background:var(--accent); border-radius:999px; padding:.15rem .6rem; font:700 .7rem var(--mono); letter-spacing:.05em; }
+    .results-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin:1rem 0; }
+    .result-item .value { font:600 2rem var(--mono); color:var(--accent); font-variant-numeric:tabular-nums; }
+    .result-item .label { font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.1em; margin-top:.2rem; }
+    #results-note { color:var(--text-muted); font-size:.88rem; margin-bottom:1rem; min-height:1.2em; }
+    .results-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.5rem; }
+    @keyframes card-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Countdown overlay ─────────────────────────────────────── */
+    #race-countdown { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:1.5rem; background:radial-gradient(ellipse at 50% 42%, var(--glow) 0%, var(--bg) 60%); backdrop-filter:blur(18px); animation:fade-in .25s ease-out both; }
+    .countdown-panel { width:min(440px,100%); padding:clamp(2rem,7vw,3.5rem) 1.5rem; border:1px solid var(--accent-line); border-radius:24px; background:var(--surface); box-shadow:var(--shadow); text-align:center; }
+    .countdown-kicker { margin-bottom:.65rem; color:var(--accent); font:600 .7rem var(--mono); letter-spacing:.24em; text-transform:uppercase; }
+    .countdown-title { font-size:clamp(1.2rem,4vw,1.65rem); font-weight:500; letter-spacing:-.04em; }
+    .countdown-dial { position:relative; display:grid; place-items:center; width:clamp(190px,54vw,240px); aspect-ratio:1; margin:1.8rem auto 1.2rem; border:1px solid var(--accent-line); border-radius:50%; background:radial-gradient(circle, var(--accent-soft) 0 48%, transparent 49%); }
+    .countdown-dial::after { content:''; position:absolute; inset:-7px; border:1px dashed var(--accent-line); border-radius:50%; animation:spin 24s linear infinite; }
+    #countdown-number { color:var(--accent); font:600 clamp(6rem,25vw,9rem)/1 var(--mono); letter-spacing:-.1em; animation:number-in .24s cubic-bezier(.2,.8,.2,1) both; }
+    .countdown-caption { color:var(--text-muted); font-size:.85rem; }
+    @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes number-in { from { opacity:.25; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    footer { color:var(--text-muted); padding:1rem; display:flex; justify-content:center; flex-wrap:wrap; gap:1.2rem; font-size:.75rem; border-top:1px solid var(--border); }
+    .keybind { display:flex; align-items:center; gap:.35rem; }
+
+    /* ── Responsive & motion ───────────────────────────────────── */
+    @media (max-width:640px) {
+      .clock { display:none; }
+      .mode-options { flex-direction:column; align-items:stretch; }
+      .results-grid { grid-template-columns:repeat(2,1fr); }
+      .live-stats { gap:.8rem; }
+      .racer-row { grid-template-columns:1.6rem minmax(0,1fr) auto; gap:.5rem; }
+      .progress-track { grid-column:2; width:100%; }
+      .racer-metrics { grid-column:3; grid-row:1/3; flex-direction:column; gap:.3rem; align-items:flex-end; }
+    }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
 </head>
 <body>
 
-  <!-- Header — mirrors Textual's Header(show_clock=True) -->
   <header>
-    <span class="logo">⌨ Touch Typing Test</span>
-    <span class="clock" id="clock">--:--:--</span>
+    <a class="logo" href="/">⌨ Touch Typing Test</a>
+    <div class="header-tools">
+      <span class="chip" id="best-chip" title="Your personal best on this device" hidden>Best <strong id="best-wpm">0</strong> WPM</span>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme (D)">☀</button>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
   </header>
 
   <main>
-
     <section class="race-panel" aria-label="Start a typing race">
-      <p style="font: .7rem var(--mono);letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem">A little focus goes a long way</p>
-      <h2>Find your <em>rhythm.</em></h2>
+      <p class="kicker hero-only">A little focus goes a long way</p>
+      <h2 class="hero-only">Find your <em>rhythm.</em></h2>
       <p id="identity-label">Choose your racer identity to begin.</p>
-      <button id="guest-choice" type="button">Continue as guest</button>
-      {% if user.is_authenticated %}
-        <button id="account-choice" type="button">Race as {{ user.username }}</button>
-        <form method="post" action="/account/logout/" style="display:inline">{% csrf_token %}<button type="submit">Sign out</button></form>
-      {% else %}
-        <p><a href="/account/login/" style="color:var(--text-muted)">Sign in</a> · <a href="#signup" id="signup-toggle" style="color:var(--text-muted)">Create account</a></p>
-        <form method="post" action="/account/signup/" id="signup-form" style="display:none">{% csrf_token %}{{ signup_form.as_p }}
-          <label>Username <input name="username" required></label><label>Password <input type="password" name="password1" required></label><label>Confirm <input type="password" name="password2" required></label><button>Create account</button></form>
-      {% endif %}
-      <button id="launch-race" type="button" disabled>Start race <span aria-hidden="true">↗</span></button>
+
+      <div class="hero-only">
+        <button id="guest-choice" class="pill" type="button">Continue as guest</button>
+        {% if user.is_authenticated %}
+          <button id="account-choice" class="pill" type="button">Race as {{ user.username }}</button>
+          <form method="post" action="/account/logout/" class="inline-form">{% csrf_token %}<button class="link-btn" type="submit">Sign out</button></form>
+        {% else %}
+          <p class="account-links"><a href="/account/login/">Sign in</a> · <a href="#signup" id="signup-toggle">Create account</a></p>
+          <form method="post" action="/account/signup/" id="signup-form" class="signup-card" {% if not signup_errors %}hidden{% endif %}>
+            {% csrf_token %}
+            {% if signup_errors %}
+              <ul class="form-errors">{% for field, errors in signup_errors.items %}{% for error in errors %}<li>{{ error.message }}</li>{% endfor %}{% endfor %}</ul>
+            {% endif %}
+            <label>Username <input name="username" autocomplete="username" maxlength="150" required></label>
+            <label>Password <input type="password" name="password1" autocomplete="new-password" required></label>
+            <label>Confirm password <input type="password" name="password2" autocomplete="new-password" required></label>
+            <button class="btn-primary" type="submit">Create account</button>
+          </form>
+        {% endif %}
+      </div>
+
       <div id="race-actions" hidden>
-        <p style="color:var(--text-muted);font-size:.85rem">Pick your lane.</p>
+        <p class="hint hero-only">Pick your lane.</p>
         <div class="mode-options">
           <button class="mode-card" id="start-race" type="button"><strong>Race alone <span>↗</span></strong><small>A quiet run against the clock.</small></button>
           <button class="mode-card" id="friend-mode" type="button"><strong>Race a friend <span>＋</span></strong><small>Share a room or join their code.</small></button>
         </div>
         <div id="friend-options" hidden>
-          <button id="create-friend-race" type="button">Create room</button>
-          <span style="color:var(--text-muted)">or</span>
-          <input id="room-code" maxlength="8" placeholder="ROOM CODE" aria-label="Room code">
-          <button id="join-race" type="button">Join room</button>
+          <button id="create-friend-race" class="pill" type="button">Create room</button>
+          <span class="or">or</span>
+          <input id="room-code" maxlength="8" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off">
+          <button id="join-race" class="pill" type="button">Join room</button>
         </div>
         <div id="room-status" aria-live="polite"></div>
         <div id="race-lobby" class="race-lobby" hidden>
           <p id="lobby-message" aria-live="polite">Waiting for racers to join…</p>
-          <div class="lobby-actions"><button id="change-race-quote" type="button" hidden>Change quote ↻</button>
-          <button id="host-start-race" type="button" hidden>Start race</button></div>
+          <div class="lobby-actions">
+            <button id="change-race-quote" class="btn-ghost" type="button" hidden>Change quote ↻</button>
+            <button id="host-start-race" class="btn-primary" type="button" hidden>Start race</button>
+            <button id="leave-race" class="link-btn" type="button">Leave room</button>
+          </div>
         </div>
         <ol id="race-list"></ol>
       </div>
     </section>
 
-    <!--
-      TextBox widget (Textual) → .text-box div (Web)
-      Shows character-by-character highlighting as the user types.
-      In Textual, this was a Static widget updated via text_widget.update(self.target_text).
-      Here, JS renders individual <span> elements for correct/incorrect/pending chars.
-    -->
     <div class="text-box locked" id="quote-card">
-      <div class="text-box-label">Quote to type</div>
-      <div id="text-display">
-        <span style="color:var(--text-muted); font-style:italic;">Loading quote…</span>
-      </div>
+      <div class="text-box-head"><span class="text-box-label">Quote to type</span><span id="quote-meta"></span></div>
+      <div id="text-display"><span class="note">Loading quote…</span></div>
+      <div id="quote-author" hidden></div>
+      <div class="type-progress" aria-hidden="true"><span id="type-progress-fill"></span></div>
     </div>
 
-    <!--
-      Input widget (Textual) → #input-field (Web)
-      The .error class mirrors: Input.error { background: $error 20%; border: heavy $error; }
-    -->
     <div class="input-wrap">
-      <input
-        type="text"
-        id="input-field"
-        placeholder="Type here… (or press G for a new quote)"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        disabled
-      />
+      <input type="text" id="input-field" placeholder="Start a race to begin typing…"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             aria-label="Type the quote here" disabled />
     </div>
 
-    <!--
-      StatusBar widget (Textual) → .status-bar (Web)
-      Reactive status + wpm are now plain DOM updates from JS.
-    -->
     <div class="status-bar">
       <div id="status-text">
         <div class="status-dot loading" id="status-dot"></div>
         <span id="status-label">Loading…</span>
       </div>
-      <span id="wpm-text">0 WPM</span>
-    </div>
-
-    <!-- Results card: shown on completion (no Textual equivalent — bonus feature) -->
-    <div id="results-card">
-      <div style="font-size:0.8rem; color:var(--text-muted);">Test complete</div>
-      <div class="results-grid">
-        <div class="result-item">
-          <div class="value" id="final-wpm">0</div>
-          <div class="label">WPM</div>
-        </div>
-        <div class="result-item">
-          <div class="value" id="final-acc">0%</div>
-          <div class="label">Accuracy</div>
-        </div>
-        <div class="result-item">
-          <div class="value" id="final-time">0s</div>
-          <div class="label">Time</div>
-        </div>
+      <div class="live-stats" aria-live="off">
+        <span class="stat-wpm"><b id="wpm-text">0</b> WPM</span>
+        <span><b id="acc-text">100%</b> ACC</span>
+        <span><b id="err-text">0</b> ERR</span>
+        <span><b id="time-text">0.0s</b></span>
       </div>
     </div>
 
+    <div id="results-card" aria-live="polite">
+      <div class="results-head"><span>Test complete</span><span id="pb-badge" hidden>NEW PERSONAL BEST ★</span></div>
+      <div class="results-grid">
+        <div class="result-item"><div class="value" id="final-wpm">0</div><div class="label">WPM</div></div>
+        <div class="result-item"><div class="value" id="final-acc">0%</div><div class="label">Accuracy</div></div>
+        <div class="result-item"><div class="value" id="final-errors">0</div><div class="label">Mistakes</div></div>
+        <div class="result-item"><div class="value" id="final-time">0s</div><div class="label">Time</div></div>
+      </div>
+      <p id="results-note"></p>
+      <div class="results-actions">
+        <button id="retry-btn" class="btn-ghost" type="button">Retry this quote</button>
+        <button id="new-race-btn" class="btn-primary" type="button">New race</button>
+      </div>
+    </div>
   </main>
 
   <div id="race-countdown" hidden aria-live="assertive" aria-atomic="true">
@@ -545,105 +310,206 @@
       <p class="countdown-kicker">Room <span id="countdown-room"></span></p>
       <h2 class="countdown-title">Take your place</h2>
       <div class="countdown-dial"><span id="countdown-number">5</span></div>
-      <p class="countdown-caption">The race begins in a moment</p>
+      <p class="countdown-caption">Fingers on the home row…</p>
     </div>
   </div>
 
-  <!-- Footer — mirrors Textual's Footer with BINDINGS -->
   <footer>
-    <div class="keybind"><kbd>R</kbd> Reset</div>
+    <div class="keybind"><kbd>Esc</kbd> Reset</div>
+    <div class="keybind"><kbd>R</kbd> Retry</div>
     <div class="keybind"><kbd>G</kbd> New quote</div>
     <div class="keybind"><kbd>D</kbd> Toggle theme</div>
   </footer>
 
   <script>
-    let raceIdentity = null, activeRace = null, racePoll = null, progressTimer = null, raceStarted = false;
+    const $ = id => document.getElementById(id);
+    const store = {
+      get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (_) { return fallback; } },
+      set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} },
+    };
+
+    // ── State ────────────────────────────────────────────────────
+    let raceIdentity = null, activeRace = null, myName = null, racePoll = null, raceStarted = false;
     let countdownTimer = null, countdownTarget = null;
     let progressTimeout = null, latestProgress = null, progressRequests = Promise.resolve();
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
-    const identityLabel = document.getElementById('identity-label');
-    document.getElementById('guest-choice').addEventListener('click', () => chooseRaceIdentity('Guest'));
-    document.getElementById('account-choice')?.addEventListener('click', () => chooseRaceIdentity('Account'));
-    document.getElementById('signup-toggle')?.addEventListener('click', e => { e.preventDefault(); document.getElementById('signup-form').style.display = 'block'; });
+    let targetText = '', startTime = null, statsTimer = null, isCompleted = false;
+    let keystrokes = 0, mistakes = 0, prevLength = 0;
+
+    const csrfToken    = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+    const identityLabel = $('identity-label');
+    const textDisplay  = $('text-display');
+    const inputField   = $('input-field');
+    const resultsCard  = $('results-card');
+
+    // ── Helpers ──────────────────────────────────────────────────
+    function escapeHtml(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
+    function setStatus(status) {
+      $('status-dot').className = 'status-dot ' + status.toLowerCase().replace(/[^a-z]+/g, '-');
+      $('status-label').textContent = status;
+    }
+    function showStats({ wpm = 0, accuracy = 100, progress = 0, elapsed = 0 } = {}) {
+      $('wpm-text').textContent = wpm;
+      $('acc-text').textContent = accuracy + '%';
+      $('err-text').textContent = mistakes;
+      $('time-text').textContent = elapsed.toFixed(1) + 's';
+      $('type-progress-fill').style.width = progress + '%';
+    }
+
+    // ── Theme & personal best ────────────────────────────────────
+    function applyTheme(light, save = true) {
+      document.documentElement.classList.toggle('light', light);
+      $('theme-toggle').textContent = light ? '☾' : '☀';
+      if (save) store.set('typing.theme', light ? 'light' : 'dark');
+    }
+    applyTheme(document.documentElement.classList.contains('light'), false);
+    $('theme-toggle').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('light')));
+    function renderBest() {
+      const best = store.get('typing.best', 0);
+      $('best-chip').hidden = !best;
+      $('best-wpm').textContent = best;
+    }
+    renderBest();
+
+    // ── Clock ────────────────────────────────────────────────────
+    const tickClock = () => { $('clock').textContent = new Date().toLocaleTimeString(); };
+    tickClock(); setInterval(tickClock, 1000);
+
+    // ── Identity ─────────────────────────────────────────────────
+    $('guest-choice').addEventListener('click', () => chooseRaceIdentity('Guest'));
+    $('account-choice')?.addEventListener('click', () => chooseRaceIdentity('Account'));
+    $('signup-toggle')?.addEventListener('click', e => {
+      e.preventDefault();
+      const form = $('signup-form');
+      form.hidden = !form.hidden;
+      if (!form.hidden) form.querySelector('input[name=username]').focus();
+    });
     function chooseRaceIdentity(kind) {
       raceIdentity = kind;
+      $('guest-choice').classList.toggle('selected', kind === 'Guest');
+      $('account-choice')?.classList.toggle('selected', kind === 'Account');
       identityLabel.textContent = kind === 'Account' ? 'Signed-in account selected.' : 'Guest selected. You can race without an account.';
-      document.getElementById('launch-race').disabled = false;
+      $('race-actions').hidden = false;
     }
-    async function raceRequest(url, method='GET', body=null) {
-      const options = {method, headers: {'X-CSRFToken': csrfToken}};
+    function raceName() {
+      if (raceIdentity !== 'Guest') return '';
+      try { return (sessionStorage.raceName ||= `Guest-${Math.floor(1000 + Math.random() * 9000)}`); }
+      catch (_) { return ''; }
+    }
+
+    // ── Server calls ─────────────────────────────────────────────
+    async function raceRequest(url, method = 'GET', body = null) {
+      const options = { method, headers: { 'X-CSRFToken': csrfToken } };
       if (body) { options.headers['Content-Type'] = 'application/x-www-form-urlencoded'; options.body = new URLSearchParams(body); }
       const response = await fetch(url, options);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Race request failed');
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(data.error || (response.status === 404 ? 'That room does not exist.' : 'Race request failed. Please try again.'));
       return data;
     }
-    function queueRaceProgress(stats, immediate=false) {
+    function queueRaceProgress(stats, immediate = false) {
       latestProgress = stats;
       if (progressTimeout) clearTimeout(progressTimeout);
       progressTimeout = setTimeout(() => {
-        const payload = latestProgress;
-        latestProgress = null;
-        progressTimeout = null;
-        progressRequests = progressRequests
-          .then(() => raceRequest(`/race/${activeRace}/progress/`, 'POST', payload))
-          .catch(() => {});
-      }, immediate ? 0 : 500);
+        const payload = latestProgress, code = activeRace;
+        latestProgress = null; progressTimeout = null;
+        if (!code) return;
+        progressRequests = progressRequests.then(() => raceRequest(`/race/${code}/progress/`, 'POST', payload)).catch(() => {});
+      }, immediate ? 0 : 400);
     }
-    function raceName() { return raceIdentity === 'Guest' ? (sessionStorage.raceName ||= `Guest-${Math.floor(1000+Math.random()*9000)}`) : ''; }
-    async function enterRace(code=null, friendMode=false) {
-      if (!raceIdentity) return;
+
+    // ── Rooms ────────────────────────────────────────────────────
+    function stopRaceTimers() {
       if (racePoll) clearInterval(racePoll);
-      if (progressTimer) clearInterval(progressTimer);
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = null; countdownTarget = null;
-      document.getElementById('race-countdown').hidden = true;
+      racePoll = null;
+      stopRaceCountdown();
+    }
+    async function enterRace(code = null, friendMode = false) {
+      if (!raceIdentity) return;
+      $('room-status').textContent = '';
+      if (code !== null && !code) { $('room-status').textContent = 'Enter a room code first.'; $('room-code').focus(); return; }
+      stopRaceTimers();
       raceStarted = false;
-      const body = {name: raceName()};
+      const body = { name: raceName() };
       let data;
       if (code) data = await raceRequest(`/race/${encodeURIComponent(code)}/join/`, 'POST', body);
-      else data = await raceRequest('/race/create/', 'POST', body);
-      activeRace = data.code;
-      targetText = data.quote; actionReset(); renderText('');
-      document.getElementById('quote-card').classList.add('locked');
-      document.getElementById('race-actions').querySelector('.mode-options').hidden = true;
-      document.getElementById('friend-options').hidden = true;
-      document.getElementById('launch-race').hidden = true;
-      identityLabel.textContent = raceIdentity === 'Account' ? `Racing as {{ user.username|escapejs }} · room ${data.code}` : `Racing as ${data.name} · room ${data.code}`;
-      document.getElementById('room-status').innerHTML = friendMode
-        ? `<div class="room-share-card"><div class="room-share-copy"><span class="room-share-label">Invite a friend · room code</span><strong class="room-share-code">${escapeHtml(activeRace)}</strong><div class="room-share-hint">Send this code to anyone you want in your race.</div></div><button id="copy-room-code" type="button" data-code="${escapeHtml(activeRace)}">Copy code</button></div>`
+      else {
+        if (targetText) body.quote = targetText;   // reuse the quote already loaded on this page
+        data = await raceRequest('/race/create/', 'POST', body);
+      }
+      activeRace = data.code; myName = data.name;
+      if (data.quote !== targetText) setQuote(data.quote, '');
+      actionReset();
+      document.body.classList.add('in-room');
+      $('quote-card').classList.add('locked');
+      document.querySelector('#race-actions .mode-options').hidden = true;
+      $('friend-options').hidden = true;
+      identityLabel.textContent = `Racing as ${data.name} · room ${data.code}`;
+      $('room-status').innerHTML = friendMode
+        ? `<div class="room-share-card"><div class="room-share-copy"><span class="room-share-label">Invite a friend · room code</span><strong class="room-share-code">${escapeHtml(activeRace)}</strong><div class="room-share-hint">Send this code to anyone you want in your race.</div></div><button id="copy-room-code" class="btn-primary" type="button" data-code="${escapeHtml(activeRace)}">Copy code</button></div>`
         : '<div class="solo-room-note">Solo run · just you and the clock. Start when you’re ready.</div>';
-      document.getElementById('race-lobby').hidden = false;
-      inputField.disabled = true;
-      racePoll = setInterval(refreshRace, 1200); refreshRace();
+      $('race-lobby').hidden = false;
+      $('host-start-race').disabled = false;
+      inputField.placeholder = 'Waiting for the race to start…';
+      racePoll = setInterval(refreshRace, 1200);
+      refreshRace();
+    }
+    function leaveRace() {
+      stopRaceTimers();
+      activeRace = null; myName = null; raceStarted = false;
+      document.body.classList.remove('in-room');
+      $('race-lobby').hidden = true;
+      $('room-status').innerHTML = '';
+      $('race-list').innerHTML = '';
+      document.querySelector('#race-actions .mode-options').hidden = false;
+      $('friend-options').hidden = true;
+      $('quote-card').classList.add('locked');
+      identityLabel.textContent = 'Pick a lane for your next race.';
+      inputField.placeholder = 'Start a race to begin typing…';
+      actionRegenerate();
+    }
+    function renderRacers(participants) {
+      $('race-list').innerHTML = participants.map(p => {
+        const me = p.name === myName;
+        const place = p.place ? (['🥇', '🥈', '🥉'][p.place - 1] || `#${p.place}`) : '';
+        return `<li class="racer-row${me ? ' me' : ''}"><span class="racer-place">${place}</span><span class="racer-name">${escapeHtml(p.name)}${me ? '<span class="you">YOU</span>' : ''}</span><div class="progress-track" role="progressbar" aria-label="${escapeHtml(p.name)} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress}"><span class="progress-fill" style="width:${p.progress}%"></span><span class="progress-value">${p.progress}%</span></div><span class="racer-metrics"><span>${p.wpm} WPM</span><span>${p.accuracy}% ACC</span></span></li>`;
+      }).join('');
     }
     async function refreshRace() {
       if (!activeRace) return;
+      const code = activeRace;
       try {
-        const state = await raceRequest(`/race/${activeRace}/state/`);
-        document.getElementById('race-list').innerHTML = state.participants.map(p => `<li class="racer-row"><span class="racer-name">${escapeHtml(p.name)}${p.finished ? ' ✓' : ''}</span><div class="progress-track" role="progressbar" aria-label="${escapeHtml(p.name)} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress}"><span class="progress-fill" style="width:${p.progress}%"></span><span class="progress-value">${p.progress}%</span></div><span class="racer-metrics"><span>${p.wpm} WPM</span><span>${p.accuracy}% ACC</span></span></li>`).join('');
-        const lobbyMessage = document.getElementById('lobby-message');
-        const startButton = document.getElementById('host-start-race');
-        const changeQuoteButton = document.getElementById('change-race-quote');
-        if (!raceStarted && targetText !== state.quote) {
-          targetText = state.quote;
-          actionReset();
-          renderText('');
-        }
+        const state = await raceRequest(`/race/${code}/state/`);
+        if (code !== activeRace) return;   // left the room while the request was in flight
+        renderRacers(state.participants);
+        const lobbyMessage = $('lobby-message');
+        const startButton = $('host-start-race');
+        const changeQuoteButton = $('change-race-quote');
+        if (!raceStarted && targetText !== state.quote) { setQuote(state.quote, ''); actionReset(); }
         const countdownActive = state.starts_at && Number(state.starts_at) > Date.now();
         if (countdownActive) beginRaceCountdown(Number(state.starts_at));
         if (state.started || (state.starts_at && !countdownActive)) {
           stopRaceCountdown();
-          const justStarted = !raceStarted;
-          raceStarted = true;
-          document.getElementById('quote-card').classList.remove('locked');
-          inputField.disabled = false;
-          lobbyMessage.textContent = 'Race is live. Find your rhythm!';
           startButton.hidden = true;
           changeQuoteButton.hidden = true;
-          if (justStarted) {
-            inputField.focus();
-            setStatus('Ready');
+          if (!raceStarted) {
+            raceStarted = true;
+            $('quote-card').classList.remove('locked');
+            inputField.placeholder = 'Type the quote above…';
+            actionReset();
+            startTime = Date.now();      // the clock runs from "go", like a real race
+            startStatsTimer();
+            setStatus('Go');
+          }
+          inputField.disabled = isCompleted;
+          const mine = state.participants.find(p => p.name === myName);
+          if (isCompleted && mine?.place) {
+            const others = state.participant_count - 1;
+            const note = others ? `You finished ${ordinal(mine.place)} of ${state.participant_count}.` : 'Solo run complete.';
+            const waiting = state.participants.some(p => !p.finished) ? ' Waiting for the others…' : '';
+            lobbyMessage.textContent = note + waiting;
+            $('results-note').textContent = note;
+          } else if (!isCompleted) {
+            lobbyMessage.textContent = 'Race is live. Find your rhythm!';
           }
         } else if (countdownActive) {
           inputField.disabled = true;
@@ -660,33 +526,32 @@
           changeQuoteButton.hidden = !state.can_start;
           setStatus('Waiting');
         }
-      } catch (e) { document.getElementById('lobby-message').textContent = e.message; }
+      } catch (e) { $('lobby-message').textContent = e.message; }
     }
+    const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+
+    // ── Countdown overlay ────────────────────────────────────────
     function beginRaceCountdown(startsAt) {
       if (raceStarted || countdownTarget === startsAt) return;
       if (countdownTimer) clearInterval(countdownTimer);
       countdownTarget = startsAt;
-      const overlay = document.getElementById('race-countdown');
-      const number = document.getElementById('countdown-number');
-      document.getElementById('countdown-room').textContent = activeRace || '';
+      const overlay = $('race-countdown'), number = $('countdown-number');
+      $('countdown-room').textContent = activeRace || '';
       overlay.hidden = false;
-      let previousNumber = null;
+      let previous = null;
       const tick = () => {
         const remaining = startsAt - Date.now();
         if (remaining <= 0) {
-          clearInterval(countdownTimer);
-          countdownTimer = null;
+          clearInterval(countdownTimer); countdownTimer = null;
           overlay.hidden = true;
-          setTimeout(refreshRace, 150);
+          setTimeout(refreshRace, 100);
           return;
         }
         const seconds = Math.ceil(remaining / 1000);
-        if (seconds !== previousNumber) {
+        if (seconds !== previous) {
           number.textContent = seconds;
-          number.style.animation = 'none';
-          void number.offsetWidth;
-          number.style.animation = '';
-          previousNumber = seconds;
+          number.style.animation = 'none'; void number.offsetWidth; number.style.animation = '';
+          previous = seconds;
         }
       };
       tick();
@@ -694,325 +559,174 @@
     }
     function stopRaceCountdown() {
       if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = null;
-      countdownTarget = null;
-      document.getElementById('race-countdown').hidden = true;
+      countdownTimer = null; countdownTarget = null;
+      $('race-countdown').hidden = true;
     }
-    function escapeHtml(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
-    document.getElementById('room-status').addEventListener('click', async event => {
+
+    // ── Lobby buttons ────────────────────────────────────────────
+    const showRoomError = e => { $('room-status').textContent = e.message; };
+    $('start-race').addEventListener('click', () => enterRace().catch(showRoomError));
+    $('friend-mode').addEventListener('click', () => { $('friend-options').hidden = false; $('room-code').focus(); });
+    $('create-friend-race').addEventListener('click', () => enterRace(null, true).catch(showRoomError));
+    $('join-race').addEventListener('click', () => enterRace($('room-code').value.trim(), true).catch(showRoomError));
+    $('room-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('join-race').click(); });
+    $('leave-race').addEventListener('click', leaveRace);
+    $('new-race-btn').addEventListener('click', () => { leaveRace(); $('race-actions').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('retry-btn').addEventListener('click', () => actionReset());
+    $('room-status').addEventListener('click', async event => {
       const button = event.target.closest('#copy-room-code');
       if (!button) return;
-      try { await navigator.clipboard.writeText(button.dataset.code); button.textContent = 'Copied'; }
+      try { await navigator.clipboard.writeText(button.dataset.code); button.textContent = 'Copied ✓'; }
       catch (_) { button.textContent = button.dataset.code; }
     });
-    document.getElementById('host-start-race').addEventListener('click', async () => {
-      const button = document.getElementById('host-start-race');
+    $('host-start-race').addEventListener('click', async () => {
+      const button = $('host-start-race');
       button.disabled = true;
       try {
         const started = await raceRequest(`/race/${activeRace}/start/`, 'POST', {});
         beginRaceCountdown(Number(started.starts_at));
         await refreshRace();
-      } catch (e) {
-        document.getElementById('lobby-message').textContent = e.message;
-        button.disabled = false;
-      }
+      } catch (e) { $('lobby-message').textContent = e.message; button.disabled = false; }
     });
-    document.getElementById('change-race-quote').addEventListener('click', async () => {
-      const button = document.getElementById('change-race-quote');
+    $('change-race-quote').addEventListener('click', async () => {
+      const button = $('change-race-quote');
       button.disabled = true;
-      try {
-        await raceRequest(`/race/${activeRace}/quote/`, 'POST', {});
-        await refreshRace();
-      } catch (e) {
-        document.getElementById('lobby-message').textContent = e.message;
-      } finally {
-        if (!raceStarted) button.disabled = false;
-      }
+      try { await raceRequest(`/race/${activeRace}/quote/`, 'POST', {}); await refreshRace(); }
+      catch (e) { $('lobby-message').textContent = e.message; }
+      finally { if (!raceStarted) button.disabled = false; }
     });
-    document.getElementById('launch-race').addEventListener('click', () => {
-      if (raceIdentity) document.getElementById('race-actions').hidden = false;
-    });
-    document.getElementById('start-race').addEventListener('click', () => enterRace().catch(e => document.getElementById('room-status').textContent=e.message));
-    document.getElementById('friend-mode').addEventListener('click', () => { document.getElementById('friend-options').hidden = false; });
-    document.getElementById('create-friend-race').addEventListener('click', () => enterRace(null, true).catch(e => document.getElementById('room-status').textContent=e.message));
-    document.getElementById('join-race').addEventListener('click', () => enterRace(document.getElementById('room-code').value.trim(), true).catch(e => document.getElementById('room-status').textContent=e.message));
-    /**
-     * TypingTest — Web port of the Textual app
-     *
-     * Every method is annotated with its Textual counterpart.
-     */
 
-    // ── State (mirrors TypingTest.__init__ instance vars) ───────
-    let targetText   = '';       // self.target_text
-    let startTime    = null;     // self.start_time  (Date.now() instead of time.time())
-    let wpmInterval  = null;     // self.timer
-    let isCompleted  = false;
-
-    // ── DOM references ───────────────────────────────────────────
-    const textDisplay  = document.getElementById('text-display');
-    const inputField   = document.getElementById('input-field');
-    const statusDot    = document.getElementById('status-dot');
-    const statusLabel  = document.getElementById('status-label');
-    const wpmText      = document.getElementById('wpm-text');
-    const resultsCard  = document.getElementById('results-card');
-    const finalWpm     = document.getElementById('final-wpm');
-    const finalAcc     = document.getElementById('final-acc');
-    const finalTime    = document.getElementById('final-time');
-    const clock        = document.getElementById('clock');
-
-    // ── Clock (mirrors Header(show_clock=True)) ──────────────────
-    function tickClock() {
-      clock.textContent = new Date().toLocaleTimeString();
+    // ── Typing ───────────────────────────────────────────────────
+    function setQuote(text, author) {
+      targetText = text;
+      inputField.maxLength = text.length;
+      const words = text.trim().split(/\s+/).length;
+      $('quote-meta').textContent = `${words} words · ${text.length} chars`;
+      $('quote-author').textContent = author ? `— ${author}` : '';
+      $('quote-author').hidden = !author;
+      renderText('');
     }
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    // ── setStatus — mirrors StatusBar.watch_status() ─────────────
-    function setStatus(status) {
-      statusDot.className = 'status-dot ' + status.toLowerCase();
-      statusLabel.textContent = status;
-    }
-
-    // ── setWpm — mirrors StatusBar.watch_wpm() ───────────────────
-    function setWpm(wpm) {
-      wpmText.textContent = `${wpm} WPM`;
-    }
-
-    // ── renderText — renders char-by-char spans over target text ─
-    //   Textual used a plain Static widget; we do per-char coloring.
     function renderText(typed) {
       if (!targetText) return;
-      let html = '';
+      const parts = [];
       for (let i = 0; i < targetText.length; i++) {
-        const ch = targetText[i] === ' ' ? '&nbsp;' : targetText[i];
-        if (i < typed.length) {
-          const cls = typed[i] === targetText[i] ? 'char-correct' : 'char-incorrect';
-          html += `<span class="${cls}">${ch}</span>`;
-        } else if (i === typed.length) {
-          html += `<span class="char-pending char-cursor">${ch}</span>`;
-        } else {
-          html += `<span class="char-pending">${ch}</span>`;
-        }
+        const ch = targetText[i];
+        let cls = i < typed.length ? (typed[i] === ch ? 'char-correct' : 'char-incorrect') : 'char-pending';
+        if (i === typed.length) cls += ' char-cursor';
+        parts.push(`<span class="${cls}">${escapeHtml(ch)}</span>`);
       }
-      // cursor at end when fully typed
-      if (typed.length >= targetText.length) {
-        // nothing extra
-      }
-      textDisplay.innerHTML = html;
+      textDisplay.innerHTML = parts.join('');
     }
-
-    // ── updateWpm — mirrors TypingTest.update_wpm() ──────────────
-    //
-    //   Original Python:
-    //     elapsed_seconds = time.time() - self.start_time
-    //     correct_chars = sum(1 for i, char in enumerate(typed_text)
-    //                         if i < len(self.target_text) and char == self.target_text[i])
-    //     elapsed_minutes = elapsed_seconds / 60.0
-    //     net_wpm = max(0, int((correct_chars / 5.0) / elapsed_minutes))
-    //
-    function updateWpm() {
-      if (!startTime) return;
-      const elapsedSeconds = (Date.now() - startTime) / 1000;
-      if (elapsedSeconds <= 0) return;
-
+    function computeStats() {
       const typed = inputField.value;
-      let correctChars = 0;
-      for (let i = 0; i < typed.length; i++) {
-        if (i < targetText.length && typed[i] === targetText[i]) {
-          correctChars++;
-        }
+      let correct = 0, prefix = 0, inPrefix = true;
+      for (let i = 0; i < typed.length && i < targetText.length; i++) {
+        if (typed[i] === targetText[i]) { correct++; if (inPrefix) prefix++; }
+        else inPrefix = false;
       }
-
-      const elapsedMinutes = elapsedSeconds / 60.0;
-      const netWpm = Math.max(0, Math.floor((correctChars / 5.0) / elapsedMinutes));
-      setWpm(netWpm);
-      return { netWpm, correctChars, elapsedSeconds };
+      const elapsed = startTime ? (Date.now() - startTime) / 1000 : 0;
+      return {
+        wpm: elapsed > 1 ? Math.max(0, Math.round((correct / 5) / (elapsed / 60))) : 0,
+        accuracy: keystrokes ? Math.max(0, Math.round((keystrokes - mistakes) / keystrokes * 100)) : 100,
+        progress: targetText.length ? Math.floor(prefix / targetText.length * 100) : 0,
+        elapsed,
+      };
+    }
+    function startStatsTimer() {
+      if (statsTimer) return;
+      statsTimer = setInterval(() => { if (startTime && !isCompleted) showStats(computeStats()); }, 200);
     }
 
-    // ── handleInputChanged — mirrors @on(Input.Changed) handler ──
-    //
-    //   Original Python logic (1-to-1 port):
-    //     is_mistake = not self.target_text.startswith(typed_text)   → .error class
-    //     if self.start_time is None: self.start_time = time.time()  → startTime = Date.now()
-    //     if self.timer is None: self.timer = self.set_interval(...)  → wpmInterval
-    //     if len(typed_text) >= len(self.target_text): [complete]    → same check
-    //
+    inputField.addEventListener('paste', e => e.preventDefault());
+    inputField.addEventListener('drop', e => e.preventDefault());
     inputField.addEventListener('input', () => {
-      if (isCompleted) return;
-
+      if (isCompleted || !targetText) return;
       const typed = inputField.value;
-
-      // Empty input → reset (mirrors: if not typed_text.strip(): self.action_reset())
-      if (!typed.trim()) {
-        actionReset();
-        return;
+      for (let i = prevLength; i < typed.length; i++) {   // every new character counts toward accuracy
+        keystrokes++;
+        if (typed[i] !== targetText[i]) mistakes++;
       }
+      prevLength = typed.length;
+      if (startTime === null && typed.length) startTime = Date.now();
+      startStatsTimer();
 
-      // Mistake detection: mirrors `not self.target_text.startswith(typed_text)`
       const isMistake = !targetText.startsWith(typed);
       inputField.classList.toggle('error', isMistake);
-
-      // Render character highlighting
       renderText(typed);
+      const stats = computeStats();
+      showStats(stats);
+      setStatus(isMistake ? 'Fix typo' : 'Typing');
 
-      // Start timer on first character (mirrors: if self.start_time is None)
-      if (startTime === null) {
-        startTime = Date.now();
-      }
-
-      // Start interval if not running (mirrors: if self.timer is None)
-      if (wpmInterval === null) {
-        wpmInterval = setInterval(updateWpm, 1000);
-      }
-
-      setStatus('Typing');
-
-      if (activeRace) {
-        const progress = Math.min(100, Math.floor((typed.length / targetText.length) * 100));
-        const correct = [...typed].filter((ch, i) => i < targetText.length && ch === targetText[i]).length;
-        // Match the final result card: accuracy is correct characters / target length.
-        const accuracy = targetText.length ? Math.round(correct / targetText.length * 100) : 0;
-        const wpm = Math.max(0, Math.floor((correct / 5) / ((Date.now() - startTime) / 60000)));
-        queueRaceProgress({progress, wpm, accuracy}, typed.length >= targetText.length);
-      }
-
-      // Completion check (mirrors: if len(typed_text) >= len(self.target_text))
-      if (typed.length >= targetText.length && targetText !== '') {
-        // Stop timer (mirrors: self.timer.stop(); self.timer = None)
-        clearInterval(wpmInterval);
-        wpmInterval = null;
-
-        // Final WPM (mirrors: self.update_wpm() then freeze)
-        const result = updateWpm();
-        setStatus('Completed');
-        inputField.disabled = true;
-        isCompleted = true;
-
-        // Bonus: show results card with accuracy
-        const typed2 = inputField.value;
-        let correct = 0;
-        for (let i = 0; i < typed2.length && i < targetText.length; i++) {
-          if (typed2[i] === targetText[i]) correct++;
-        }
-        const acc = Math.round((correct / targetText.length) * 100);
-        finalWpm.textContent  = result ? result.netWpm : 0;
-        finalAcc.textContent  = acc + '%';
-        finalTime.textContent = result ? Math.round(result.elapsedSeconds) + 's' : '0s';
-        resultsCard.classList.add('visible');
-      }
+      const done = typed === targetText;   // the quote must be typed correctly to finish
+      if (activeRace && raceStarted) queueRaceProgress({ progress: stats.progress, wpm: stats.wpm, accuracy: stats.accuracy }, done);
+      if (done) finishTest(stats);
     });
 
-    // ── actionReset — mirrors TypingTest.action_reset() ──────────
-    //
-    //   Original Python:
-    //     self.timer.stop(); self.timer = None
-    //     self.start_time = None
-    //     bar.status = "Ready"; bar.wpm = 0
-    //     input_widget.remove_class("error"); input_widget.disabled = False
-    //     input_widget.clear(); input_widget.focus()
-    //
+    function finishTest(stats) {
+      clearInterval(statsTimer); statsTimer = null;
+      isCompleted = true;
+      inputField.disabled = true;
+      setStatus('Completed');
+      $('final-wpm').textContent = stats.wpm;
+      $('final-acc').textContent = stats.accuracy + '%';
+      $('final-errors').textContent = mistakes;
+      $('final-time').textContent = stats.elapsed.toFixed(1) + 's';
+      const best = store.get('typing.best', 0);
+      $('pb-badge').hidden = !(stats.wpm > best && stats.accuracy >= 85);
+      if (!$('pb-badge').hidden) { store.set('typing.best', stats.wpm); renderBest(); }
+      $('results-note').textContent = '';
+      resultsCard.classList.add('visible');
+      resultsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function actionReset() {
-      if (wpmInterval !== null) {
-        clearInterval(wpmInterval);
-        wpmInterval = null;
-      }
-      startTime   = null;
-      isCompleted = false;
-
-      setStatus('Ready');
-      setWpm(0);
-
+      clearInterval(statsTimer); statsTimer = null;
+      startTime = null; isCompleted = false;
+      keystrokes = 0; mistakes = 0; prevLength = 0;
+      setStatus(activeRace && !raceStarted ? 'Waiting' : 'Ready');
+      showStats();
       inputField.classList.remove('error');
       inputField.disabled = !raceStarted;
-      inputField.value    = '';
+      inputField.value = '';
       if (raceStarted) inputField.focus();
-
       resultsCard.classList.remove('visible');
+      $('pb-badge').hidden = true;
       renderText('');
     }
 
-    // ── actionRegenerate — mirrors TypingTest.action_regenerate() ─
-    //
-    //   Original Python:
-    //     self.action_reset()
-    //     text_widget.update("Fetching new text...")
-    //     async with httpx.AsyncClient() as client:
-    //         res = await client.get("https://dummyjson.com/quotes/random")
-    //         self.target_text = res.json()["quote"]
-    //     text_widget.update(self.target_text)
-    //
-    //   Here: calls Django's /quote/ view (which wraps httpx internally)
-    //
     async function actionRegenerate() {
+      if (activeRace) return;
       actionReset();
       targetText = '';
-      textDisplay.innerHTML = '<span style="color:var(--text-muted); font-style:italic;">Fetching new quote…</span>';
+      $('quote-author').hidden = true;
+      $('quote-meta').textContent = '';
+      textDisplay.innerHTML = '<span class="note">Fetching a fresh quote…</span>';
       setStatus('Loading');
-      inputField.disabled = true;
-
       try {
-        const res  = await fetch('/quote/');
+        const res = await fetch('/quote/');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
-        if (data.error) throw new Error(data.error);
-
-        targetText = data.quote;
-        renderText('');
-
-        // Optionally show author in a subtle way
-        if (data.author) {
-          textDisplay.insertAdjacentHTML('afterend',
-            `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;font-family:var(--mono);">— ${data.author}</div>`
-          );
-        }
-
-        inputField.disabled = !activeRace;
-        if (activeRace) inputField.focus();
-        setStatus('Ready');
-
+        if (activeRace) return;          // a room was joined meanwhile; its quote wins
+        setQuote(data.quote, data.author || '');
       } catch (err) {
-        textDisplay.innerHTML = `<span style="color:var(--error);">Failed to load quote: ${err.message}</span>`;
-        setStatus('Ready');
-        inputField.disabled = !activeRace;
+        textDisplay.innerHTML = `<span class="note error">Couldn't load a quote (${escapeHtml(err.message)}). Press G to try again.</span>`;
       }
+      setStatus('Ready');
     }
 
-    // ── Keybindings — mirrors BINDINGS in Textual app ────────────
-    //
-    //   Textual:
-    //     ("r", "reset",      "Reset the test")
-    //     ("g", "regenerate", "Generate new text")
-    //     ("d", "toggle_dark","Toggle theme")
-    //     ("q", "quit",       "Quit the app")      ← browser handles q, omit
-    //
-    document.addEventListener('keydown', (e) => {
-      // Only fire when input is NOT focused (or for R/G which work either way)
-      const tag = document.activeElement.tagName;
-      const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
-
-      if (e.key === 'r' && !inInput) {
-        e.preventDefault();
-        actionReset();
-      }
-      if (e.key === 'g' && !inInput) {
-        e.preventDefault();
-        if (!activeRace) actionRegenerate();
-      }
-      // Keep letter shortcuts out of the typing field, especially during races.
-      if (e.key.toLowerCase() === 'd' && !inInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        document.body.classList.toggle('light');  // toggle_dark equivalent
-      }
-      // Escape from input → reset
-      if (e.key === 'Escape' && inInput) {
-        actionReset();
-      }
+    // ── Keyboard shortcuts ───────────────────────────────────────
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement?.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA';
+      if (e.key === 'Escape' && document.activeElement === inputField) { actionReset(); return; }
+      if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === 'r') { e.preventDefault(); actionReset(); }
+      else if (key === 'g') { e.preventDefault(); actionRegenerate(); }
+      else if (key === 'd') { e.preventDefault(); $('theme-toggle').click(); }
     });
 
-    // ── on_mount equivalent: fetch first quote on page load ───────
-    //   Textual: async def on_mount(self): ... await self.action_regenerate()
     actionRegenerate();
   </script>
-
 </body>
 </html>

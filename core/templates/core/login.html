@@ -1,3 +1,40 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>
-<body style="font:16px system-ui;max-width:420px;margin:4rem auto;padding:1rem;background:#0f1117;color:#c8cfe8"><h1>Sign in</h1>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form><p><a href="/">Back to typing test</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in · Touch Typing Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try { if (localStorage.getItem('typing.theme') === '"light"') document.documentElement.classList.add('light'); } catch (_) {}</script>
+  <style>
+    :root { --bg:#10130f; --surface:#181d17; --border:#343d30; --text:#e6e9df; --muted:#929b87; --accent:#d6f36a; --ink:#1c2413; --glow:#354029; --error:#ff806d; --error-dim:#401e19; }
+    html.light { --bg:#eef0e6; --surface:#fbfcf7; --border:#cdd5bd; --text:#232920; --muted:#6b7560; --accent:#4f6a1d; --ink:#fff; --glow:#d7e3b4; --error:#c2412c; --error-dim:#fbe4df; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; display:grid; place-items:center; padding:1.5rem; font-family:'Inter',system-ui,sans-serif; color:var(--text); background:radial-gradient(ellipse at 50% -25%, var(--glow) 0, transparent 55%), var(--bg); }
+    .card { width:min(400px,100%); padding:2rem; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 18px 55px rgba(0,0,0,.25); }
+    .logo { color:var(--accent); font:600 .8rem 'IBM Plex Mono',monospace; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; }
+    h1 { font-size:2rem; letter-spacing:-.05em; margin:.8rem 0 1.4rem; }
+    form p { display:grid; gap:.35rem; margin-bottom:.9rem; font-size:.85rem; color:var(--muted); }
+    input { padding:.7rem .85rem; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font:inherit; font-size:1rem; }
+    input:focus { outline:none; border-color:var(--accent); }
+    .errorlist { list-style:none; padding:.6rem .8rem; border:1px solid var(--error); border-radius:10px; background:var(--error-dim); color:var(--error); font-size:.85rem; margin-bottom:.9rem; }
+    button { width:100%; margin-top:.4rem; padding:.8rem; border:0; border-radius:999px; background:var(--accent); color:var(--ink); font:700 1rem 'Inter',sans-serif; cursor:pointer; }
+    .back { display:block; margin-top:1.2rem; text-align:center; color:var(--muted); font-size:.9rem; }
+    .back:hover { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a class="logo" href="/">⌨ Touch Typing Test</a>
+    <h1>Welcome back.</h1>
+    <form method="post">{% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}<p>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>{% endfor %}
+      <input type="hidden" name="next" value="{{ next|default:'/' }}">
+      <button type="submit">Sign in</button>
+    </form>
+    <a class="back" href="/">← Back to typing test</a>
+  </main>
+</body>
+</html>

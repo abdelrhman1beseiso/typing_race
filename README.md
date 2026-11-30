@@ -31,9 +31,16 @@ Run the checks with `python manage.py check` and the workflow tests with `python
 | Key | Action |
 |-----|--------|
 | `G` | Generate a new quote before joining a race |
-| `R` | Reset the current test |
-| `D` | Toggle dark / light theme |
+| `R` | Retry the current quote (when not typing) |
+| `D` | Toggle dark / light theme (remembered per browser) |
 | `Esc` | Reset (while typing) |
+
+## Scoring
+
+- **WPM** counts correctly typed characters (5 characters = 1 word) from the moment the race goes live.
+- **Accuracy** is based on every keystroke, so corrected typos still count as mistakes.
+- A race only finishes once the quote is typed exactly; progress counts the correct part of the text.
+- Pasting into the typing field is disabled. Personal bests (accuracy ≥ 85%) are saved in the browser.
 
 ## Project structure
 

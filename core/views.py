@@ -20,21 +20,61 @@ QUOTE_FALLBACK = (
     'Take a breath, find your rhythm, and keep moving forward. Each careful step gives you '
     'a little more confidence, and every new attempt is a chance to discover what you can do.'
 )
+# Bundled pool used when the quote API is unreachable (e.g. outbound limits on free hosting),
+# so every room still gets a varied, typeable passage.
+FALLBACK_QUOTES = [
+    QUOTE_FALLBACK,
+    'Speed is a side effect of accuracy. Keep your eyes on the text, let your fingers rest on the '
+    'home row, and trust the movements you have practiced a hundred times before.',
+    'A good programmer reads code more often than they write it, so clear names, small functions, '
+    'and honest comments are gifts you leave for the next person who opens the file.',
+    'The quiet hour before sunrise is the best time to practice. The streets are empty, the tea is '
+    'warm, and every keystroke sounds like a small promise kept to yourself.',
+    'Do not chase the fastest score on your first try. Build a steady pace, fix mistakes calmly, '
+    'and you will notice the numbers climbing without forcing them upward.',
+    'Every large project begins as a list of small, boring tasks. Finish one, then the next, and '
+    'one day you look up to find that the impossible thing is simply done.',
+    'Learning to type without looking feels slow for a week, awkward for a month, and then '
+    'suddenly natural, as if your hands had always known where every key was waiting.',
+    'Teachers often say that mistakes are proof you are trying. The trick is to notice each one, '
+    'correct it without frustration, and carry the lesson into the very next sentence.',
+    'Rain tapped against the window while the old keyboard clicked in reply, two rhythms meeting '
+    'in the dark room until the final page of the report was finally finished.',
+    'Good teams share knowledge freely. When someone asks a question, answer with patience, '
+    'because the time you spend explaining today saves everyone hours tomorrow.',
+    'Olive trees grow slowly and live for centuries. They remind us that patient, steady effort '
+    'can outlast storms, droughts, and every season that tries to break it.',
+    'Before you deploy, run the tests, read the logs, and check the settings twice. A careful '
+    'minute at the start can prevent a long night of fixing things in production.',
+    'Focus is a muscle. Put the phone away, close the extra tabs, and give one task your full '
+    'attention for twenty minutes; you may be surprised by how much gets done.',
+    'The best way to improve is to measure honestly. Track your speed and accuracy, celebrate '
+    'small gains, and remember that consistency matters more than a single lucky run.',
+]
+_TYPEABLE = str.maketrans({
+    '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-',
+    '…': '...', ' ': ' ',
+})
+
+
+def clean_quote(text):
+    """Normalise curly quotes, dashes and whitespace so every character can be typed."""
+    return ' '.join(str(text).translate(_TYPEABLE).split())[:1000]
 
 
 def fetch_random_quote():
-    """Fetch one quote from DummyJSON, using a local safety net if it is unavailable."""
+    """Fetch one quote from DummyJSON, using the bundled pool if it is unavailable."""
     try:
-        response = httpx.get(QUOTE_API_URL, timeout=5.0)
+        response = httpx.get(QUOTE_API_URL, timeout=4.0)
         response.raise_for_status()
         payload = response.json()
-        quote = payload.get('quote', '').strip()
-        author = payload.get('author', '').strip()
+        quote = clean_quote(payload.get('quote', ''))
+        author = clean_quote(payload.get('author', ''))[:120]
         if not quote:
             raise ValueError('The quote API returned an empty quote.')
-        return quote[:1000], author[:120]
+        return quote, author
     except (httpx.HTTPError, ValueError, TypeError, AttributeError):
-        return QUOTE_FALLBACK, ''
+        return random.choice(FALLBACK_QUOTES), ''
 
 
 def index(request):
@@ -69,10 +109,10 @@ def _participant_identity(request, requested_name=''):
 @require_POST
 def create_race(request):
     session_key, name = _participant_identity(request, request.POST.get('name', ''))
-    quote = request.POST.get('quote', '').strip()
+    quote = clean_quote(request.POST.get('quote', ''))
     if not quote:
         quote, _ = fetch_random_quote()
-    race = RaceSession.objects.create(code=RaceSession.new_code(), quote=quote[:1000])
+    race = RaceSession.objects.create(code=RaceSession.new_code(), quote=quote)
     RaceParticipant.objects.create(race=race, session_key=session_key, display_name=name,
                                    user=request.user if request.user.is_authenticated else None,
                                    is_host=True)
@@ -101,6 +141,9 @@ def race_state(request, code):
     now = timezone.now()
     starts_at = race.started_at
     participants = list(race.participants.order_by('-progress', 'joined_at'))
+    # Finishers first, in the order they crossed the line; everyone else by progress.
+    participants.sort(key=lambda p: (p.finished_at is None, p.finished_at or now))
+    places = {p.pk: i + 1 for i, p in enumerate(x for x in participants if x.finished_at)}
     return JsonResponse({
         'code': race.code, 'quote': race.quote,
         'started': bool(starts_at and starts_at <= now),
@@ -109,7 +152,8 @@ def race_state(request, code):
             session_key=request.session.session_key, is_host=True).exists()),
         'participant_count': len(participants),
         'participants': [{'name': p.display_name, 'progress': p.progress, 'wpm': p.wpm,
-                          'accuracy': p.accuracy, 'finished': p.finished_at is not None}
+                          'accuracy': p.accuracy, 'finished': p.finished_at is not None,
+                          'place': places.get(p.pk)}
                          for p in participants],
     })
 
