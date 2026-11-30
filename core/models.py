@@ -34,3 +34,14 @@ class RaceParticipant(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['race', 'session_key'], name='unique_race_browser_participant')]
+
+
+class TypingResult(models.Model):
+    """A finished race by a signed-in user, with the speed measured by the server."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='typing_results', on_delete=models.CASCADE)
+    race = models.ForeignKey(RaceSession, null=True, blank=True, related_name='results', on_delete=models.SET_NULL)
+    wpm = models.PositiveSmallIntegerField()
+    accuracy = models.PositiveSmallIntegerField()
+    duration_ms = models.PositiveIntegerField()
+    quote_length = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)

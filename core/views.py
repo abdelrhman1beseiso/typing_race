@@ -8,11 +8,17 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
+from django.db.models import Count, Max
 from django.utils import timezone
 from datetime import timedelta
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import RaceParticipant, RaceSession
+from .models import RaceParticipant, RaceSession, TypingResult
+
+# Faster than any sustained human typing; progress claiming more than this is capped.
+MAX_WPM = 250
+# Results below this accuracy do not count for leaderboards.
+LEADERBOARD_MIN_ACCURACY = 85
 
 
 QUOTE_API_URL = 'https://dummyjson.com/quotes/random'
@@ -200,20 +206,73 @@ def update_progress(request, code):
     race = get_object_or_404(RaceSession, code=code.upper())
     key, _ = _participant_identity(request)
     participant = get_object_or_404(RaceParticipant, race=race, session_key=key)
-    if race.started_at is None or race.started_at > timezone.now():
+    now = timezone.now()
+    if race.started_at is None or race.started_at > now:
         return JsonResponse({'error': 'The host has not started this race yet.'}, status=409)
     try:
         progress = max(0, min(100, int(request.POST.get('progress', '0'))))
-        wpm = max(0, min(999, int(request.POST.get('wpm', '0'))))
+        wpm = max(0, min(MAX_WPM, int(request.POST.get('wpm', '0'))))
         accuracy = max(0, min(100, int(request.POST.get('accuracy', '0'))))
     except (TypeError, ValueError):
         return JsonResponse({'error': 'Invalid race stats.'}, status=400)
+
+    saved = False
     if participant.finished_at is None:
-        progress = max(participant.progress, progress)
+        # The browser reports its own progress, so cap it at what a human could have typed so far.
+        elapsed = max((now - race.started_at).total_seconds(), 0.001)
+        quote_length = max(len(race.quote), 1)
+        reachable = int(MAX_WPM * 5 * elapsed / 60 / quote_length * 100)
+        progress = max(participant.progress, min(progress, reachable))
         participant.progress, participant.wpm, participant.accuracy = progress, wpm, accuracy
         fields = ['progress', 'wpm', 'accuracy']
         if progress == 100:
-            participant.finished_at = timezone.now()
+            # The official speed is measured by the server: whole quote over time since "go".
+            participant.wpm = min(MAX_WPM, round(quote_length / 5 / (elapsed / 60)))
+            participant.finished_at = now
             fields.append('finished_at')
         participant.save(update_fields=fields)
-    return JsonResponse({'ok': True})
+        if participant.finished_at and participant.user_id:
+            TypingResult.objects.create(
+                user_id=participant.user_id, race=race, wpm=participant.wpm, accuracy=participant.accuracy,
+                duration_ms=int(elapsed * 1000), quote_length=min(quote_length, 32767),
+            )
+            saved = True
+    return JsonResponse({'ok': True, 'finished': participant.finished_at is not None,
+                         'progress': participant.progress, 'wpm': participant.wpm, 'saved': saved})
+
+
+def _leaderboard(since=None):
+    results = TypingResult.objects.filter(accuracy__gte=LEADERBOARD_MIN_ACCURACY)
+    if since is not None:
+        results = results.filter(created_at__gte=since)
+    rows = (results.values('user__username')
+            .annotate(best=Max('wpm'), races=Count('id'))
+            .order_by('-best', 'user__username')[:10])
+    return [{'name': r['user__username'], 'wpm': r['best'], 'races': r['races']} for r in rows]
+
+
+@require_GET
+def leaderboard(request):
+    return JsonResponse({
+        'week': _leaderboard(timezone.now() - timedelta(days=7)),
+        'all': _leaderboard(),
+        'min_accuracy': LEADERBOARD_MIN_ACCURACY,
+    })
+
+
+@require_GET
+def my_stats(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'signed_in': False})
+    results = TypingResult.objects.filter(user=request.user)
+    recent = list(results.order_by('-created_at')[:20])[::-1]
+    totals = results.aggregate(best=Max('wpm'), races=Count('id'))
+    return JsonResponse({
+        'signed_in': True,
+        'name': request.user.username,
+        'best': totals['best'] or 0,
+        'races': totals['races'],
+        'average': round(sum(r.wpm for r in recent) / len(recent)) if recent else 0,
+        'recent': [{'wpm': r.wpm, 'accuracy': r.accuracy, 'at': int(r.created_at.timestamp() * 1000)}
+                   for r in recent],
+    })

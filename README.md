@@ -26,12 +26,35 @@ The app uses database-backed race rooms and browser sessions. SQLite is suitable
 
 Run the checks with `python manage.py check` and the workflow tests with `python manage.py test core`.
 
+## Accounts, results and leaderboard
+
+Signed-in racers have every finished race saved (`TypingResult`). The server measures the official
+speed itself (whole quote over the time since "go") and caps progress at what a human could have typed,
+so stats sent from a browser can't be faked. `/leaderboard/` lists each account's best speed for the last
+7 days and all time (races under 85% accuracy don't count); `/me/stats/` feeds the "Your progress" chart.
+
+## Deploying on PythonAnywhere
+
+```bash
+git pull
+python manage.py migrate          # needed once for the results table
+python manage.py test core
+touch /var/www/<username>_pythonanywhere_com_wsgi.py   # reload the site
+```
+
+- `DEBUG` is off automatically on PythonAnywhere (set `DJANGO_DEBUG=1` to force it on).
+- The secret key comes from `DJANGO_SECRET_KEY`, or is generated once into `.secret_key` (git-ignored).
+- Turn on **Force HTTPS** in the Web tab.
+- Add a daily scheduled task to delete old rooms (saved results are kept):
+  `cd ~/<project folder> && python manage.py cleanup_rooms`
+
 ## Keybindings (same as the original Textual app)
 
 | Key | Action |
 |-----|--------|
 | `G` | Generate a new quote before joining a race |
 | `R` | Retry the current quote (when not typing) |
+| any key | Jump back into the quote during a live race |
 | `D` | Toggle dark / light theme (remembered per browser) |
 | `Esc` | Reset (while typing) |
 

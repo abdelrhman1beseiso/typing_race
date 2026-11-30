@@ -5,7 +5,11 @@ from datetime import timedelta
 import httpx
 from unittest.mock import patch
 
-from .models import RaceParticipant, RaceSession
+from django.core.management import call_command
+from io import StringIO
+
+from .models import RaceParticipant, RaceSession, TypingResult
+from .views import MAX_WPM
 
 
 class RaceFlowTests(TestCase):
@@ -54,7 +58,11 @@ class RaceFlowTests(TestCase):
         response = self.client.post(f'/race/{code}/progress/', {'progress': 999, 'wpm': 5000, 'accuracy': -2})
         self.assertEqual(response.status_code, 200)
         participant = RaceParticipant.objects.get(race__code=code)
-        self.assertEqual((participant.progress, participant.wpm, participant.accuracy), (100, 999, 0))
+        self.assertEqual((participant.progress, participant.accuracy), (100, 0))
+        # The finishing speed is measured by the server, not taken from the browser.
+        self.assertLessEqual(participant.wpm, MAX_WPM)
+        self.assertGreater(participant.wpm, 0)
+        self.assertTrue(response.json()['finished'])
         invalid = self.client.post(f'/race/{code}/progress/', {'progress': 'bad'})
         self.assertEqual(invalid.status_code, 400)
 
@@ -118,3 +126,73 @@ class RaceFlowTests(TestCase):
             response = self.client.get('/quote/')
         self.assertEqual(response.status_code, 200)
         self.assertGreater(len(response.json()['quote']), 100)
+
+
+class ScoreAndLeaderboardTests(TestCase):
+    def start_room(self, client, quote, seconds_ago):
+        code = client.post('/race/create/', {'name': 'Racer', 'quote': quote}).json()['code']
+        client.post(f'/race/{code}/start/')
+        RaceSession.objects.filter(code=code).update(started_at=timezone.now() - timedelta(seconds=seconds_ago))
+        return code
+
+    def sign_up(self, client, username):
+        client.post('/account/signup/', {'username': username, 'password1': 'Strong-test-pass-2026',
+                                         'password2': 'Strong-test-pass-2026'})
+
+    def test_impossible_progress_is_capped(self):
+        code = self.start_room(self.client, 'word ' * 120, seconds_ago=1)
+        response = self.client.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 200, 'accuracy': 100})
+        self.assertEqual(response.status_code, 200)
+        participant = RaceParticipant.objects.get(race__code=code)
+        self.assertLess(participant.progress, 10)
+        self.assertIsNone(participant.finished_at)
+
+    def test_signed_in_finish_saves_server_measured_result(self):
+        self.sign_up(self.client, 'runner')
+        quote = 'Account quote for the leaderboard test.'
+        code = self.start_room(self.client, quote, seconds_ago=10)
+        response = self.client.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 999, 'accuracy': 97})
+        self.assertTrue(response.json()['saved'])
+        result = TypingResult.objects.get(user__username='runner')
+        self.assertAlmostEqual(result.wpm, round(len(quote) / 5 / (10 / 60)), delta=2)
+        self.assertEqual(result.accuracy, 97)
+        # Finishing twice does not save a second result.
+        self.client.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 50, 'accuracy': 97})
+        self.assertEqual(TypingResult.objects.count(), 1)
+
+        board = self.client.get('/leaderboard/').json()
+        self.assertEqual(board['week'][0]['name'], 'runner')
+        self.assertEqual(board['all'][0]['wpm'], result.wpm)
+        stats = self.client.get('/me/stats/').json()
+        self.assertTrue(stats['signed_in'])
+        self.assertEqual((stats['best'], stats['races'], len(stats['recent'])), (result.wpm, 1, 1))
+
+    def test_guest_results_are_not_saved_and_low_accuracy_is_not_ranked(self):
+        code = self.start_room(self.client, 'Guest quote', seconds_ago=5)
+        self.client.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 40, 'accuracy': 99})
+        self.assertEqual(TypingResult.objects.count(), 0)
+        self.assertEqual(self.client.get('/me/stats/').json(), {'signed_in': False})
+
+        member = self.client_class()
+        self.sign_up(member, 'sloppy')
+        code = self.start_room(member, 'Sloppy quote', seconds_ago=5)
+        member.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 40, 'accuracy': 50})
+        self.assertEqual(TypingResult.objects.count(), 1)
+        self.assertEqual(self.client.get('/leaderboard/').json()['all'], [])
+
+    def test_post_without_csrf_token_is_rejected(self):
+        strict = self.client_class(enforce_csrf_checks=True)
+        self.assertEqual(strict.post('/race/create/', {'name': 'Nope'}).status_code, 403)
+
+    def test_cleanup_command_removes_old_rooms_but_keeps_results(self):
+        self.sign_up(self.client, 'keeper')
+        code = self.start_room(self.client, 'Keep my result', seconds_ago=5)
+        self.client.post(f'/race/{code}/progress/', {'progress': 100, 'wpm': 40, 'accuracy': 99})
+        fresh = self.client.post('/race/create/', {'quote': 'Fresh room'}).json()['code']
+        RaceSession.objects.filter(code=code).update(created_at=timezone.now() - timedelta(hours=30))
+        out = StringIO()
+        call_command('cleanup_rooms', stdout=out)
+        self.assertIn('Deleted 1 room', out.getvalue())
+        self.assertFalse(RaceSession.objects.filter(code=code).exists())
+        self.assertTrue(RaceSession.objects.filter(code=fresh).exists())
+        self.assertEqual(TypingResult.objects.filter(user__username='keeper').count(), 1)

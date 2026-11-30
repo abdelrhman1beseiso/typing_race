@@ -1,12 +1,30 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-typing-test-dev-key-change-in-production'
 
-DEBUG = True
+def _load_secret_key():
+    """Use DJANGO_SECRET_KEY if set; otherwise keep a random key in .secret_key (git-ignored)."""
+    key = os.environ.get('DJANGO_SECRET_KEY')
+    if key:
+        return key
+    key_file = BASE_DIR / '.secret_key'
+    if key_file.exists():
+        return key_file.read_text().strip()
+    from django.core.management.utils import get_random_secret_key
+    key = get_random_secret_key()
+    key_file.write_text(key)
+    return key
 
-ALLOWED_HOSTS = ['*']
+
+SECRET_KEY = _load_secret_key()
+
+# Debug is on for local development and off on PythonAnywhere, unless DJANGO_DEBUG says otherwise.
+ON_PYTHONANYWHERE = 'PYTHONANYWHERE_DOMAIN' in os.environ
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if ON_PYTHONANYWHERE else '1') == '1'
+
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.auth',
@@ -20,7 +38,9 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'typing_test_django.urls'
@@ -47,3 +67,6 @@ DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DI
 LOGIN_URL = '/account/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'

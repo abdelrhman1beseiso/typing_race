@@ -10,3 +10,4 @@ staticfiles/
 media/
 .pytest_cache/
 .coverage
+.secret_key

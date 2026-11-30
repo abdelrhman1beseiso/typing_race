@@ -14,4 +14,6 @@ urlpatterns = [
     path('race/<str:code>/start/', views.start_race, name='start_race'),
     path('race/<str:code>/quote/', views.change_race_quote, name='change_race_quote'),
     path('race/<str:code>/progress/', views.update_progress, name='update_progress'),
+    path('leaderboard/', views.leaderboard, name='leaderboard'),
+    path('me/stats/', views.my_stats, name='my_stats'),
 ]

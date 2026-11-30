@@ -3,346 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>Touch Typing Test</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='52' rx='12' fill='%233a3fd9'/><text x='32' y='42' font-family='sans-serif' font-weight='700' font-size='30' text-anchor='middle' fill='white'>T</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>try { if (localStorage.getItem('typing.theme') === '"light"') document.documentElement.classList.add('light'); } catch (_) {}</script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('typing.theme'));
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.classList.add('dark');
+    } catch (_) {}
+  </script>
   <style>
-    /* ── Design tokens ─────────────────────────────────────────── */
+    /* ── Tokens: a keyboard plate, keycaps, an ultramarine caret and one gold "escape key" ── */
     :root {
-      --bg:#10130f; --surface:#181d17; --surface-2:#22291f; --border:#343d30;
-      --text:#e6e9df; --text-muted:#929b87; --pending:#7b846f;
-      --accent:#d6f36a; --accent-ink:#1c2413; --accent-soft:rgba(214,243,106,.09); --accent-line:rgba(214,243,106,.38);
-      --glow:#354029; --card-a:#1b201a; --card-b:#151914;
-      --success:#b6e36c; --error:#ff806d; --error-dim:#401e19; --warn:#e7be61;
-      --shadow:0 18px 55px rgba(0,0,0,.28);
-      --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
-      --radius:14px; --transition:.18s ease;
-      color-scheme:dark;
-    }
-    html.light {
-      --bg:#eef0e6; --surface:#fbfcf7; --surface-2:#e5e9da; --border:#cdd5bd;
-      --text:#232920; --text-muted:#6b7560; --pending:#949c86;
-      --accent:#4f6a1d; --accent-ink:#ffffff; --accent-soft:rgba(79,106,29,.08); --accent-line:rgba(79,106,29,.35);
-      --glow:#d7e3b4; --card-a:#fdfdf9; --card-b:#f3f6eb;
-      --success:#3f7d1f; --error:#c2412c; --error-dim:#fbe4df; --warn:#a46a00;
-      --shadow:0 18px 45px rgba(40,50,20,.10);
+      --plate:#dfe3e8; --plate-deep:#d3d8df; --key:#f8f9fb; --key-side:#bcc3cd; --key-shadow:rgba(30,40,60,.14);
+      --ink:#121722; --muted:#566072; --faint:#98a1b0;
+      --accent:#3a3fd9; --accent-side:#23279c; --accent-ink:#ffffff; --accent-soft:rgba(58,63,217,.11);
+      --gold:#f2b630; --gold-side:#b98411; --gold-ink:#2a1d00;
+      --bad:#d6363c; --bad-soft:rgba(214,54,60,.13);
+      --sans:'Recursive', system-ui, sans-serif;
+      --mono:'Recursive', ui-monospace, 'Cascadia Mono', Menlo, monospace;
       color-scheme:light;
     }
+    html.dark {
+      --plate:#1a1d24; --plate-deep:#14161c; --key:#2a2f3a; --key-side:#0c0e12; --key-shadow:rgba(0,0,0,.35);
+      --ink:#eceff4; --muted:#9aa3b5; --faint:#5d6679;
+      --accent:#8a90ff; --accent-side:#4d52c4; --accent-ink:#0e1030; --accent-soft:rgba(138,144,255,.15);
+      --gold:#f5c451; --gold-side:#a8801f; --gold-ink:#2a1d00;
+      --bad:#ff6f6f; --bad-soft:rgba(255,111,111,.15);
+      color-scheme:dark;
+    }
 
-    /* ── Base ──────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-    body { min-height:100vh; display:flex; flex-direction:column; font-family:var(--sans); color:var(--text);
-      background:radial-gradient(ellipse at 50% -25%, var(--glow) 0, transparent 52%), var(--bg); transition:background-color var(--transition); }
-    button, input { font:inherit; color:inherit; }
-    button { cursor:pointer; }
-    a { color:var(--text-muted); }
-    a:hover { color:var(--accent); }
+    html { background:var(--plate); }
+    body { min-height:100vh; display:flex; flex-direction:column; background:var(--plate); color:var(--ink);
+      font:400 1rem/1.5 var(--sans); font-variation-settings:"CASL" 0, "MONO" 0; -webkit-font-smoothing:antialiased; }
+    button, input { font:inherit; color:inherit; font-variation-settings:inherit; }
+    a { color:inherit; }
     [hidden] { display:none !important; }
-    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    kbd { font:.7rem var(--mono); border:1px solid var(--border); background:var(--surface); border-radius:5px; padding:.12rem .4rem; color:var(--accent); }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
-    /* ── Header ────────────────────────────────────────────────── */
-    header { min-height:64px; padding:0 clamp(1rem,5vw,4rem); display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--border); }
-    .logo { color:var(--accent); font:600 .9rem var(--mono); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
-    .header-tools { display:flex; align-items:center; gap:.75rem; }
-    .chip { font:.75rem var(--mono); color:var(--text-muted); border:1px solid var(--border); border-radius:999px; padding:.3rem .7rem; background:var(--surface); white-space:nowrap; }
-    .chip strong { color:var(--accent); }
-    .icon-btn { width:34px; height:34px; display:grid; place-items:center; font-size:1rem; line-height:1; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text); transition:border-color var(--transition); }
-    .icon-btn:hover { border-color:var(--accent); }
-    .clock { color:var(--text-muted); font:.8rem var(--mono); font-variant-numeric:tabular-nums; }
+    /* ── Keycaps: the one loud element. Everything else stays flat on the plate. ── */
+    .key { --side:var(--key-side); position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+      min-height:2.75rem; padding:.55rem 1.05rem; border:0; border-radius:10px; cursor:pointer;
+      background:var(--key); color:var(--ink); font-weight:600; font-size:.95rem;
+      box-shadow:0 4px 0 var(--side), 0 7px 14px var(--key-shadow);
+      transform:translateY(0); transition:transform .07s ease, box-shadow .07s ease, background .15s ease; }
+    .key:hover { background:color-mix(in srgb, var(--key) 92%, var(--accent)); }
+    .key:active, .key.pressed { transform:translateY(3px); box-shadow:0 1px 0 var(--side), 0 2px 5px var(--key-shadow); }
+    .key:disabled { cursor:wait; opacity:.6; }
+    .key-primary { --side:var(--accent-side); background:var(--accent); color:var(--accent-ink); }
+    .key-primary:hover { background:color-mix(in srgb, var(--accent) 90%, white); }
+    .key.selected { --side:var(--accent-side); box-shadow:0 4px 0 var(--side), 0 0 0 2px var(--accent) inset, 0 7px 14px var(--key-shadow); }
+    .key-sm { min-height:2.2rem; padding:.3rem .7rem; font-size:.85rem; border-radius:8px; }
+    .text-btn { background:none; border:0; padding:.35rem .2rem; cursor:pointer; color:var(--muted); text-decoration:none; font-size:.92rem; }
+    .text-btn:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+    kbd { display:inline-grid; place-items:center; min-width:1.7rem; height:1.6rem; padding:0 .4rem; border-radius:6px;
+      background:var(--key); box-shadow:0 2px 0 var(--key-side); font:600 .75rem var(--mono); font-variation-settings:"MONO" 1; color:var(--ink); }
 
-    /* ── Layout ────────────────────────────────────────────────── */
-    main { flex:1; width:min(920px,calc(100% - 2rem)); margin:0 auto; padding:clamp(2rem,6vh,4.5rem) 0 3rem; display:flex; flex-direction:column; gap:1.1rem; }
-
-    /* ── Hero / race panel ─────────────────────────────────────── */
-    .race-panel { text-align:center; padding-bottom:1rem; }
-    .kicker { font:.7rem var(--mono); letter-spacing:.18em; color:var(--accent); text-transform:uppercase; margin-bottom:1rem; }
-    .race-panel h2 { font-size:clamp(2.4rem,7vw,4.3rem); letter-spacing:-.06em; line-height:1; margin-bottom:.8rem; font-weight:600; }
-    .race-panel h2 em { color:var(--accent); font-style:normal; }
-    #identity-label { color:var(--text-muted); margin:.25rem 0 1rem; }
-    body.in-room .hero-only { display:none !important; }
-    body.in-room .race-panel { padding-bottom:0; }
-
-    .pill { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.65rem 1.1rem; margin:.25rem; border-radius:999px; transition:transform var(--transition),border-color var(--transition),background var(--transition); }
-    .pill:hover { transform:translateY(-2px); border-color:var(--accent); }
-    .pill.selected { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
-    .btn-primary { border:0; border-radius:999px; padding:.75rem 1.3rem; background:var(--accent); color:var(--accent-ink); font-weight:700; box-shadow:0 8px 26px var(--accent-soft); transition:transform var(--transition),opacity var(--transition); }
-    .btn-primary:hover:not(:disabled) { transform:translateY(-2px); }
-    .btn-ghost { border:1px solid var(--border); border-radius:999px; padding:.75rem 1.1rem; background:var(--surface-2); color:var(--text); font-weight:600; transition:border-color var(--transition); }
-    .btn-ghost:hover:not(:disabled) { border-color:var(--accent); }
-    .btn-primary:disabled, .btn-ghost:disabled { opacity:.55; cursor:wait; }
-    .link-btn { background:none; border:0; color:var(--text-muted); text-decoration:underline; padding:.4rem; }
-    .link-btn:hover { color:var(--accent); }
+    /* ── Top bar ── */
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem clamp(1rem,4vw,3rem); }
+    .brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; font-weight:700; font-size:1.02rem; font-variation-settings:"CASL" .4; }
+    .brand-key { display:grid; place-items:center; width:2rem; height:1.9rem; border-radius:7px; background:var(--accent); color:var(--accent-ink);
+      box-shadow:0 3px 0 var(--accent-side); font-size:.95rem; }
+    .topbar-tools { display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; justify-content:flex-end; }
+    .best { font-size:.9rem; color:var(--muted); }
+    .best strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+    .who { font-weight:600; font-size:.92rem; }
     .inline-form { display:inline; }
-    .account-links { color:var(--text-muted); font-size:.9rem; margin-top:.4rem; }
 
-    .signup-card { width:min(380px,100%); margin:1rem auto 0; padding:1.2rem; display:grid; gap:.75rem; text-align:left; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); }
-    .signup-card label { display:grid; gap:.3rem; font-size:.8rem; color:var(--text-muted); }
-    .signup-card input { padding:.65rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); }
-    .signup-card input:focus { outline:none; border-color:var(--accent); }
-    .form-errors { list-style:none; padding:.7rem .9rem; border:1px solid var(--error); border-radius:10px; background:var(--error-dim); color:var(--error); font-size:.82rem; display:grid; gap:.3rem; }
+    .signup { width:min(380px, calc(100% - 2rem)); margin:.5rem auto 0; padding:1.25rem; border-radius:14px; background:var(--key);
+      box-shadow:0 5px 0 var(--key-side), 0 14px 30px var(--key-shadow); display:grid; gap:.8rem; }
+    .signup h2 { font-size:1.1rem; }
+    .signup label { display:grid; gap:.3rem; font-size:.85rem; color:var(--muted); }
+    .signup input { padding:.6rem .75rem; border-radius:8px; border:1.5px solid var(--plate-deep); background:var(--plate); }
+    .signup input:focus { outline:none; border-color:var(--accent); }
+    .form-errors { list-style:none; padding:.6rem .8rem; border-radius:8px; background:var(--bad-soft); color:var(--bad); font-size:.85rem; display:grid; gap:.25rem; }
 
-    #race-actions .hint { color:var(--text-muted); font-size:.85rem; margin-top:1rem; }
-    .mode-options { display:flex; justify-content:center; flex-wrap:wrap; gap:.75rem; margin:.8rem auto; }
-    .mode-card { min-width:210px; min-height:84px; text-align:left; border:1px solid var(--border); border-radius:14px; padding:1rem 1.2rem; background:var(--surface); color:var(--text); box-shadow:var(--shadow); transition:transform var(--transition),border-color var(--transition); }
-    .mode-card:hover { transform:translateY(-3px); border-color:var(--accent); }
-    .mode-card strong { display:block; font-size:1rem; margin-bottom:.35rem; }
-    .mode-card strong span { color:var(--accent); }
-    .mode-card small { display:block; color:var(--text-muted); }
-    #friend-options { margin:1rem auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.4rem; }
-    #friend-options .or { color:var(--text-muted); padding:0 .3rem; }
-    #room-code { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:.65rem .9rem; width:150px; text-transform:uppercase; letter-spacing:.12em; font-family:var(--mono); text-align:center; }
-    #room-code:focus { outline:none; border-color:var(--accent); }
-    #room-status { color:var(--error); font:.8rem var(--mono); }
+    /* ── Page ── */
+    main { flex:1; width:min(980px, calc(100% - 2rem)); margin:0 auto; padding:clamp(1.5rem,6vh,4rem) 0 3rem; display:flex; flex-direction:column; gap:2rem; }
+    body.in-room .hero-only { display:none !important; }
 
-    .room-share-card { width:min(560px,100%); margin:1rem auto; padding:1.1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; border:1px solid var(--accent-line); border-radius:14px; background:linear-gradient(115deg,var(--accent-soft),var(--surface)); box-shadow:var(--shadow); }
-    .room-share-copy { min-width:0; }
-    .room-share-label { display:block; margin-bottom:.35rem; font:.64rem var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--text-muted); }
-    .room-share-code { display:block; color:var(--accent); font:700 1.45rem var(--mono); letter-spacing:.16em; }
-    .room-share-hint { color:var(--text-muted); font-size:.77rem; margin-top:.3rem; }
-    .solo-room-note { width:min(560px,100%); margin:1rem auto; padding:.8rem; border:1px solid var(--border); border-radius:10px; color:var(--text-muted); background:var(--surface); }
+    .intro { max-width:40rem; }
+    .headline { font-size:clamp(2.6rem,8vw,5.2rem); line-height:.98; font-weight:850; letter-spacing:-.035em;
+      font-variation-settings:"CASL" 1, "MONO" 0; min-height:2em; }
+    .headline-caret { display:inline-block; width:.08em; height:.85em; margin-left:.05em; vertical-align:-.04em; background:var(--accent); border-radius:2px; animation:blink 1.05s step-end infinite; }
+    .lede { margin-top:1rem; font-size:1.12rem; color:var(--muted); max-width:34rem; }
 
-    .race-lobby { width:min(560px,100%); margin:.5rem auto 1rem; padding:1rem 1.1rem; border:1px solid var(--accent-line); border-radius:12px; background:var(--accent-soft); }
-    #lobby-message { margin-bottom:.75rem; color:var(--text-muted); font-size:.9rem; }
-    .lobby-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.45rem; }
+    .setup { display:grid; gap:1rem; }
+    .identity { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem .7rem; }
+    .identity-text { color:var(--muted); font-size:.95rem; margin-right:.2rem; }
+    #identity-label { color:var(--muted); font-size:.95rem; }
+    body:not(.in-room) #identity-label { display:none; }
+    .mode-options { display:flex; flex-wrap:wrap; gap:1rem 1.1rem; padding-bottom:.4rem; }
+    .key-wide { flex-direction:column; align-items:flex-start; gap:.1rem; min-width:min(15rem,100%); padding:.95rem 1.3rem 1.05rem; border-radius:14px; text-align:left; }
+    .key-wide .key-title { font-size:1.15rem; font-weight:750; font-variation-settings:"CASL" .6; }
+    .key-wide .key-sub { font-size:.88rem; font-weight:450; opacity:.78; }
+    #friend-options { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; }
+    .or { color:var(--muted); }
+    #room-code { width:9.5rem; height:2.75rem; padding:0 .8rem; border-radius:10px; border:2px dashed var(--key-side); background:transparent;
+      font:600 1rem var(--mono); font-variation-settings:"MONO" 1; letter-spacing:.14em; text-transform:uppercase; text-align:center; }
+    #room-code:focus { outline:none; border-style:solid; border-color:var(--accent); }
+    #room-status:empty { display:none; }
+    .room-error { color:var(--bad); font-size:.92rem; }
+    .invite { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.2rem; border-radius:14px; background:var(--accent-soft); }
+    .invite p { color:var(--muted); font-size:.92rem; }
+    .invite-code { display:block; font:700 1.6rem var(--mono); font-variation-settings:"MONO" 1; letter-spacing:.16em; color:var(--ink); }
+    .invite-actions { display:flex; gap:.6rem; flex-wrap:wrap; }
+    .solo-note { color:var(--muted); }
 
-    #race-list { width:min(560px,100%); margin:1rem auto 0; text-align:left; list-style:none; display:grid; gap:.55rem; }
-    .racer-row { display:grid; grid-template-columns:2rem minmax(100px,1fr) auto auto; align-items:center; gap:.8rem; padding:.75rem 1rem; border:1px solid var(--border); border-radius:11px; background:var(--surface); }
-    .racer-row.me { border-color:var(--accent-line); background:linear-gradient(90deg,var(--accent-soft),var(--surface)); }
-    .racer-place { font:700 .85rem var(--mono); color:var(--text-muted); text-align:center; }
-    .racer-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .racer-name .you { font:.65rem var(--mono); color:var(--accent); margin-left:.35rem; letter-spacing:.08em; }
-    .racer-metrics { display:flex; gap:.7rem; color:var(--accent); font:.76rem var(--mono); white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .progress-track { position:relative; width:clamp(110px,24vw,200px); height:24px; overflow:hidden; border:1px solid var(--border); border-radius:999px; background:var(--surface-2); }
-    .progress-fill { position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent-line),var(--accent)); transition:width .35s ease; }
-    .progress-value { position:absolute; inset:0; display:grid; place-items:center; font:600 .68rem var(--mono); font-variant-numeric:tabular-nums; color:var(--text); }
+    .lobby { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem 1.5rem; }
+    #lobby-message { font-weight:600; font-variation-settings:"CASL" .5; font-size:1.05rem; }
+    .lobby-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
 
-    /* ── Quote box ─────────────────────────────────────────────── */
-    .text-box { position:relative; min-height:200px; padding:1.6rem clamp(1.2rem,5vw,3rem) 2rem; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(140deg,var(--card-a),var(--card-b)); box-shadow:var(--shadow); overflow:hidden; transition:border-color .3s ease; }
-    .text-box:not(.locked) { border-color:var(--accent-line); }
-    .text-box-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-bottom:1rem; font:.68rem var(--mono); text-transform:uppercase; letter-spacing:.14em; }
-    .text-box-label { color:var(--accent); }
-    #quote-meta { color:var(--text-muted); }
-    #text-display { font:clamp(1.1rem,2.2vw,1.5rem)/1.9 var(--mono); color:var(--pending); white-space:pre-wrap; overflow-wrap:break-word; min-height:4rem; transition:filter .45s ease,opacity .45s ease; }
-    #text-display .char-correct { color:var(--text); }
-    #text-display .char-incorrect { color:var(--error); background:var(--error-dim); border-radius:3px; }
-    #text-display .char-pending { color:var(--pending); }
-    #text-display .char-cursor { box-shadow:inset 2px 0 0 var(--accent); animation:blink 1s step-end infinite; }
-    #text-display .note { font-style:italic; color:var(--text-muted); }
-    #text-display .note.error { color:var(--error); }
-    #quote-author { margin-top:.8rem; color:var(--text-muted); font:.8rem var(--mono); text-align:right; }
-    .text-box.locked #text-display, .text-box.locked #quote-author { filter:blur(7px); opacity:.5; user-select:none; }
-    .text-box.locked::after { content:'YOUR TEXT IS WAITING'; position:absolute; inset:auto 0 1.3rem; text-align:center; color:var(--accent); opacity:.6; font:.65rem var(--mono); letter-spacing:.2em; pointer-events:none; }
-    .type-progress { position:absolute; left:0; right:0; bottom:0; height:3px; background:transparent; }
-    #type-progress-fill { display:block; height:100%; width:0; background:var(--accent); transition:width .2s ease; }
-    @keyframes blink { 50% { box-shadow:none; } }
+    /* ── Race lanes ── */
+    .lanes { list-style:none; display:grid; gap:.25rem; }
+    .lane { display:grid; grid-template-columns:minmax(6rem,10rem) 1fr 3.2rem; align-items:center; gap:1rem; padding:.45rem 0; }
+    .lane-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.95rem; }
+    .lane.me .lane-name { color:var(--accent); }
+    .lane-track { position:relative; height:2.3rem; border-bottom:2px dotted var(--key-side); }
+    .lane-car { position:absolute; bottom:.35rem; left:0; display:grid; place-items:center; min-width:2.6rem; height:1.75rem; padding:0 .4rem; border-radius:7px;
+      background:var(--key); box-shadow:0 3px 0 var(--key-side); font:650 .78rem var(--mono); font-variation-settings:"MONO" 1; font-variant-numeric:tabular-nums;
+      transition:left .7s cubic-bezier(.3,.7,.3,1), transform .7s cubic-bezier(.3,.7,.3,1); }
+    .lane.me .lane-car { background:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 var(--accent-side); }
+    .lane.winner .lane-car { background:var(--gold); color:var(--gold-ink); box-shadow:0 3px 0 var(--gold-side); }
+    .lane-place { text-align:right; color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
+    .lane.done .lane-place { color:var(--ink); font-weight:700; }
 
-    /* ── Input & live stats ────────────────────────────────────── */
-    #input-field { width:100%; padding:1rem 1.2rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; color:var(--text); font:1rem var(--mono); caret-color:var(--accent); outline:none; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
-    #input-field::placeholder { color:var(--text-muted); }
-    #input-field:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
-    #input-field.error { background:var(--error-dim); border-color:var(--error); color:var(--error); box-shadow:0 0 0 4px var(--error-dim); }
-    #input-field:disabled { opacity:.45; cursor:not-allowed; }
+    /* ── Typing area ── */
+    .typing { display:grid; gap:.9rem; }
+    .quote { position:relative; padding:.2rem 0 .4rem; cursor:text; }
+    #text-display { font-size:clamp(1.3rem,2.6vw,1.85rem); line-height:1.75; font-family:var(--mono); font-variation-settings:"MONO" 1, "CASL" 0;
+      color:var(--faint); white-space:pre-wrap; overflow-wrap:break-word; min-height:3.6rem; max-width:52rem; transition:filter .5s ease, opacity .5s ease; }
+    #text-display .char-correct { color:var(--ink); }
+    #text-display .char-incorrect { color:var(--bad); background:var(--bad-soft); border-radius:3px; }
+    #text-display .note { font-family:var(--sans); font-variation-settings:"MONO" 0; font-size:1.05rem; color:var(--muted); }
+    #text-display .note.error { color:var(--bad); }
+    .caret { position:absolute; top:0; left:0; width:2.5px; border-radius:2px; background:var(--accent); pointer-events:none;
+      transition:transform .09s ease-out, height .09s ease-out; animation:blink 1.05s step-end infinite; }
+    .caret.moving { animation:none; }
+    .ghost-input { position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; background:transparent; color:transparent; caret-color:transparent; font-size:16px; cursor:text; }
+    .ghost-input:disabled { pointer-events:none; }
+    .quote.locked #text-display { filter:blur(8px); opacity:.55; user-select:none; }
+    .quote.locked .caret { display:none; }
+    .quote-lock { position:absolute; left:0; top:50%; transform:translateY(-50%); font-weight:650; font-size:1.05rem; font-variation-settings:"CASL" .5; color:var(--ink); }
+    .quote:not(.locked) .quote-lock { display:none; }
+    .focus-hint { position:absolute; inset:0; display:grid; place-items:center; background:color-mix(in srgb, var(--plate) 70%, transparent); backdrop-filter:blur(3px);
+      font-weight:650; border-radius:10px; pointer-events:none; }
+    .quote-foot { display:flex; justify-content:space-between; gap:1rem; color:var(--muted); font-size:.9rem; min-height:1.3em; }
+    .type-progress { height:4px; border-radius:4px; background:var(--plate-deep); overflow:hidden; }
+    #type-progress-fill { display:block; height:100%; width:0; background:var(--accent); border-radius:inherit; transition:width .2s ease; }
 
-    .status-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1rem; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:.75rem 1rem; font:.8rem var(--mono); }
-    #status-text { display:flex; align-items:center; gap:.5rem; }
-    .status-dot { width:8px; height:8px; border-radius:50%; background:var(--text-muted); flex-shrink:0; transition:background var(--transition); }
+    .live { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.6rem; }
+    #status-text { display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.92rem; }
+    .status-dot { width:.55rem; height:.55rem; border-radius:50%; background:var(--faint); }
     .status-dot.typing, .status-dot.go { background:var(--accent); }
-    .status-dot.completed { background:var(--success); }
-    .status-dot.fix-typo { background:var(--error); }
-    .status-dot.loading { background:var(--accent); animation:pulse 1s infinite; }
-    .status-dot.waiting, .status-dot.get-ready { background:var(--warn); animation:pulse 1.4s infinite; }
-    @keyframes pulse { 50% { opacity:.3; } }
-    .live-stats { display:flex; gap:1.2rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
-    .live-stats b { color:var(--text); font-weight:600; }
-    .live-stats .stat-wpm b { color:var(--accent); }
+    .status-dot.completed { background:var(--gold); }
+    .status-dot.fix-typo { background:var(--bad); }
+    .status-dot.loading, .status-dot.waiting, .status-dot.get-ready { background:var(--gold); animation:pulse 1.3s ease-in-out infinite; }
+    .live-stats { display:flex; align-items:baseline; gap:1.4rem; color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums; }
+    .live-stats b { color:var(--ink); font-weight:650; font-size:1.05rem; }
+    .live-stats .stat-wpm b { font-size:1.9rem; font-weight:800; font-variation-settings:"CASL" .7; color:var(--accent); }
 
-    /* ── Results ───────────────────────────────────────────────── */
-    #results-card { display:none; background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--radius); padding:1.4rem; text-align:center; box-shadow:var(--shadow); }
-    #results-card.visible { display:block; animation:card-in .3s ease both; }
-    .results-head { display:flex; justify-content:center; align-items:center; gap:.6rem; font-size:.85rem; color:var(--text-muted); }
-    #pb-badge { color:var(--accent-ink); background:var(--accent); border-radius:999px; padding:.15rem .6rem; font:700 .7rem var(--mono); letter-spacing:.05em; }
-    .results-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin:1rem 0; }
-    .result-item .value { font:600 2rem var(--mono); color:var(--accent); font-variant-numeric:tabular-nums; }
-    .result-item .label { font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.1em; margin-top:.2rem; }
-    #results-note { color:var(--text-muted); font-size:.88rem; margin-bottom:1rem; min-height:1.2em; }
-    .results-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.5rem; }
-    @keyframes card-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    /* ── Results ── */
+    .results { display:none; padding:1.5rem clamp(1.2rem,3vw,2rem) 1.6rem; border-radius:16px; background:var(--key); box-shadow:0 5px 0 var(--key-side), 0 16px 34px var(--key-shadow); }
+    .results.visible { display:block; }
+    .results-head { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem; }
+    .results-head h2 { font-size:1.5rem; font-weight:800; font-variation-settings:"CASL" .8; }
+    .pb { padding:.2rem .65rem; border-radius:7px; background:var(--gold); color:var(--gold-ink); box-shadow:0 3px 0 var(--gold-side); font-weight:700; font-size:.85rem; }
+    .results-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1rem; margin:1.3rem 0 1rem; }
+    .results-grid dt { color:var(--muted); font-size:.88rem; }
+    .results-grid dd { font-size:clamp(1.9rem,5vw,2.8rem); font-weight:800; line-height:1.1; font-variation-settings:"CASL" .6; font-variant-numeric:tabular-nums; }
+    .results-grid dd small { font-size:.9rem; font-weight:500; color:var(--muted); margin-left:.15rem; }
+    .results-grid .main dd { color:var(--accent); }
+    #results-note { color:var(--muted); margin-bottom:1.2rem; min-height:1.5em; }
+    .results-actions { display:flex; flex-wrap:wrap; gap:.8rem; }
 
-    /* ── Countdown overlay ─────────────────────────────────────── */
-    #race-countdown { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:1.5rem; background:radial-gradient(ellipse at 50% 42%, var(--glow) 0%, var(--bg) 60%); backdrop-filter:blur(18px); animation:fade-in .25s ease-out both; }
-    .countdown-panel { width:min(440px,100%); padding:clamp(2rem,7vw,3.5rem) 1.5rem; border:1px solid var(--accent-line); border-radius:24px; background:var(--surface); box-shadow:var(--shadow); text-align:center; }
-    .countdown-kicker { margin-bottom:.65rem; color:var(--accent); font:600 .7rem var(--mono); letter-spacing:.24em; text-transform:uppercase; }
-    .countdown-title { font-size:clamp(1.2rem,4vw,1.65rem); font-weight:500; letter-spacing:-.04em; }
-    .countdown-dial { position:relative; display:grid; place-items:center; width:clamp(190px,54vw,240px); aspect-ratio:1; margin:1.8rem auto 1.2rem; border:1px solid var(--accent-line); border-radius:50%; background:radial-gradient(circle, var(--accent-soft) 0 48%, transparent 49%); }
-    .countdown-dial::after { content:''; position:absolute; inset:-7px; border:1px dashed var(--accent-line); border-radius:50%; animation:spin 24s linear infinite; }
-    #countdown-number { color:var(--accent); font:600 clamp(6rem,25vw,9rem)/1 var(--mono); letter-spacing:-.1em; animation:number-in .24s cubic-bezier(.2,.8,.2,1) both; }
-    .countdown-caption { color:var(--text-muted); font-size:.85rem; }
-    @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    @keyframes number-in { from { opacity:.25; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
+    /* ── Leaderboard & progress ── */
+    .boards { display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(1.5rem,4vw,3.5rem); padding-top:1.5rem; border-top:2px dotted var(--key-side); }
+    .board h2 { font-size:1.25rem; font-weight:800; font-variation-settings:"CASL" .6; }
+    .board-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:.8rem; }
+    .seg { display:inline-flex; gap:.4rem; }
+    .seg .key[aria-selected="true"] { --side:var(--accent-side); background:var(--accent); color:var(--accent-ink); }
+    .leaderboard { list-style:none; display:grid; }
+    .leaderboard li { display:grid; grid-template-columns:2rem 1fr auto auto; align-items:baseline; gap:.8rem; padding:.55rem 0; border-bottom:1px solid var(--plate-deep); }
+    .leaderboard .rank { color:var(--muted); font-variant-numeric:tabular-nums; }
+    .leaderboard li:first-child .rank { color:var(--gold-side); font-weight:800; }
+    html.dark .leaderboard li:first-child .rank { color:var(--gold); }
+    .leaderboard .name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .leaderboard .me .name { color:var(--accent); }
+    .leaderboard .score { font-weight:750; font-variant-numeric:tabular-nums; }
+    .leaderboard .score small, .leaderboard .runs { color:var(--muted); font-weight:400; font-size:.85rem; }
+    .board-note, .empty { color:var(--muted); font-size:.9rem; margin-top:.8rem; }
+    .leaderboard li.empty { display:block; border:0; }
+    .board-actions { display:flex; gap:.7rem; flex-wrap:wrap; margin-top:1rem; }
+    a.key { text-decoration:none; }
+    .my-numbers { display:flex; gap:1.8rem; margin:.4rem 0 1rem; }
+    .my-numbers dt { color:var(--muted); font-size:.85rem; }
+    .my-numbers dd { font-size:1.6rem; font-weight:800; font-variation-settings:"CASL" .6; font-variant-numeric:tabular-nums; }
+    .spark { width:100%; height:auto; overflow:visible; }
+    .spark .line { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .spark .area { fill:var(--accent-soft); }
+    .spark .dot { fill:var(--accent); stroke:var(--plate); stroke-width:3; }
+    .spark text { fill:var(--muted); font-size:11px; font-family:var(--sans); }
 
-    /* ── Footer ────────────────────────────────────────────────── */
-    footer { color:var(--text-muted); padding:1rem; display:flex; justify-content:center; flex-wrap:wrap; gap:1.2rem; font-size:.75rem; border-top:1px solid var(--border); }
-    .keybind { display:flex; align-items:center; gap:.35rem; }
+    /* ── Countdown ── */
+    #race-countdown { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:color-mix(in srgb, var(--plate) 88%, transparent); backdrop-filter:blur(10px); }
+    .countdown-panel { text-align:center; }
+    .countdown-title { font-size:1.15rem; font-weight:650; color:var(--muted); font-variation-settings:"CASL" .5; }
+    .countdown-key { display:grid; place-items:center; width:clamp(9rem,34vw,13rem); aspect-ratio:1; margin:1.4rem auto; border-radius:28px;
+      background:var(--key); box-shadow:0 10px 0 var(--key-side), 0 26px 50px var(--key-shadow); }
+    #countdown-number { font-size:clamp(5rem,20vw,8.5rem); font-weight:900; line-height:1; color:var(--accent); font-variation-settings:"CASL" 1; font-variant-numeric:tabular-nums; }
+    .countdown-caption { color:var(--muted); }
+    .countdown-caption span { font-weight:700; color:var(--ink); }
 
-    /* ── Responsive & motion ───────────────────────────────────── */
-    @media (max-width:640px) {
-      .clock { display:none; }
-      .mode-options { flex-direction:column; align-items:stretch; }
-      .results-grid { grid-template-columns:repeat(2,1fr); }
-      .live-stats { gap:.8rem; }
-      .racer-row { grid-template-columns:1.6rem minmax(0,1fr) auto; gap:.5rem; }
-      .progress-track { grid-column:2; width:100%; }
-      .racer-metrics { grid-column:3; grid-row:1/3; flex-direction:column; gap:.3rem; align-items:flex-end; }
+    footer { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem 1.6rem; padding:1.4rem 1rem 1.8rem; color:var(--muted); font-size:.86rem; }
+    footer span { display:inline-flex; align-items:center; gap:.45rem; }
+
+    @keyframes blink { 50% { opacity:0; } }
+    @keyframes pulse { 50% { opacity:.35; } }
+
+    @media (max-width:760px) {
+      .boards { grid-template-columns:1fr; }
+      .results-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .lane { grid-template-columns:5.5rem 1fr 2.6rem; gap:.6rem; }
+      .live-stats { gap:1rem; }
+      .best, #signup-toggle, .who { display:none; }
+      .brand { font-size:.95rem; white-space:nowrap; }
+      .topbar-tools { gap:.6rem; flex-wrap:nowrap; }
+      .live-stats span { white-space:nowrap; }
     }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
 </head>
-<body>
+<body{% if user.is_authenticated %} data-user="{{ user.username }}"{% endif %}>
 
-  <header>
-    <a class="logo" href="/">⌨ Touch Typing Test</a>
-    <div class="header-tools">
-      <span class="chip" id="best-chip" title="Your personal best on this device" hidden>Best <strong id="best-wpm">0</strong> WPM</span>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme (D)">☀</button>
-      <span class="clock" id="clock">--:--:--</span>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-key" aria-hidden="true">T</span>Touch Typing Test</a>
+    <div class="topbar-tools">
+      <span class="best" id="best-chip" title="Your personal best" hidden>Best <strong id="best-wpm">0</strong> wpm</span>
+      {% if user.is_authenticated %}
+        <span class="who">{{ user.username }}</span>
+        <form method="post" action="/account/logout/" class="inline-form">{% csrf_token %}<button class="text-btn" type="submit">Sign out</button></form>
+      {% else %}
+        <a class="text-btn" href="/account/login/">Sign in</a>
+        <a class="text-btn" href="#signup" id="signup-toggle">Create account</a>
+      {% endif %}
+      <button class="key key-sm" id="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch theme (D)">☾</button>
     </div>
   </header>
 
+  {% if not user.is_authenticated %}
+  <form method="post" action="/account/signup/" id="signup-form" class="signup" {% if not signup_errors %}hidden{% endif %}>
+    {% csrf_token %}
+    <h2>Create an account</h2>
+    {% if signup_errors %}
+      <ul class="form-errors">{% for field, errors in signup_errors.items %}{% for error in errors %}<li>{{ error.message }}</li>{% endfor %}{% endfor %}</ul>
+    {% endif %}
+    <label>Username <input name="username" autocomplete="username" maxlength="150" required></label>
+    <label>Password <input type="password" name="password1" autocomplete="new-password" required></label>
+    <label>Confirm password <input type="password" name="password2" autocomplete="new-password" required></label>
+    <button class="key key-primary" type="submit">Create account</button>
+  </form>
+  {% endif %}
+
   <main>
-    <section class="race-panel" aria-label="Start a typing race">
-      <p class="kicker hero-only">A little focus goes a long way</p>
-      <h2 class="hero-only">Find your <em>rhythm.</em></h2>
-      <p id="identity-label">Choose your racer identity to begin.</p>
+    <section class="intro hero-only">
+      <h1 class="headline" aria-label="How fast can you type?"><span id="headline-text" aria-hidden="true">How fast can you type?</span><span class="headline-caret" aria-hidden="true"></span></h1>
+      <p class="lede">Race the clock on your own, or share a room code and race your friends live.</p>
+    </section>
 
-      <div class="hero-only">
-        <button id="guest-choice" class="pill" type="button">Continue as guest</button>
-        {% if user.is_authenticated %}
-          <button id="account-choice" class="pill" type="button">Race as {{ user.username }}</button>
-          <form method="post" action="/account/logout/" class="inline-form">{% csrf_token %}<button class="link-btn" type="submit">Sign out</button></form>
-        {% else %}
-          <p class="account-links"><a href="/account/login/">Sign in</a> · <a href="#signup" id="signup-toggle">Create account</a></p>
-          <form method="post" action="/account/signup/" id="signup-form" class="signup-card" {% if not signup_errors %}hidden{% endif %}>
-            {% csrf_token %}
-            {% if signup_errors %}
-              <ul class="form-errors">{% for field, errors in signup_errors.items %}{% for error in errors %}<li>{{ error.message }}</li>{% endfor %}{% endfor %}</ul>
-            {% endif %}
-            <label>Username <input name="username" autocomplete="username" maxlength="150" required></label>
-            <label>Password <input type="password" name="password1" autocomplete="new-password" required></label>
-            <label>Confirm password <input type="password" name="password2" autocomplete="new-password" required></label>
-            <button class="btn-primary" type="submit">Create account</button>
-          </form>
-        {% endif %}
+    <section class="setup" id="race-actions" aria-label="Start a race">
+      <div class="identity hero-only">
+        <span class="identity-text">Race as</span>
+        <button id="guest-choice" class="key key-sm" type="button">Guest</button>
+        {% if user.is_authenticated %}<button id="account-choice" class="key key-sm" type="button">{{ user.username }}</button>{% endif %}
       </div>
+      <p id="identity-label" aria-live="polite"></p>
+      <div class="mode-options">
+        <button class="key key-wide key-primary" id="start-race" type="button"><span class="key-title">Race alone</span><span class="key-sub">Just you and the clock</span></button>
+        <button class="key key-wide" id="friend-mode" type="button"><span class="key-title">Race with friends</span><span class="key-sub">Create a room or join one</span></button>
+      </div>
+      <div id="friend-options" hidden>
+        <button id="create-friend-race" class="key" type="button">Create a room</button>
+        <span class="or">or join with a code</span>
+        <input id="room-code" maxlength="8" placeholder="ABC123" aria-label="Room code" autocomplete="off" spellcheck="false">
+        <button id="join-race" class="key" type="button">Join</button>
+      </div>
+      <div id="room-status" aria-live="polite"></div>
+      <div id="race-lobby" class="lobby" hidden>
+        <p id="lobby-message" aria-live="polite">Waiting for racers to join…</p>
+        <div class="lobby-actions">
+          <button id="leave-race" class="text-btn" type="button">Leave room</button>
+          <button id="change-race-quote" class="key" type="button" hidden>Change quote</button>
+          <button id="host-start-race" class="key key-primary" type="button" hidden>Start race</button>
+        </div>
+      </div>
+      <ol id="race-list" class="lanes" aria-label="Racers"></ol>
+    </section>
 
-      <div id="race-actions" hidden>
-        <p class="hint hero-only">Pick your lane.</p>
-        <div class="mode-options">
-          <button class="mode-card" id="start-race" type="button"><strong>Race alone <span>↗</span></strong><small>A quiet run against the clock.</small></button>
-          <button class="mode-card" id="friend-mode" type="button"><strong>Race a friend <span>＋</span></strong><small>Share a room or join their code.</small></button>
+    <section class="typing" aria-label="Typing area">
+      <div class="quote locked" id="quote-card">
+        <div id="text-display" aria-hidden="true"><span class="note">Loading a quote…</span></div>
+        <span class="caret" id="caret" aria-hidden="true" hidden></span>
+        <input type="text" id="input-field" class="ghost-input" aria-label="Type the quote" aria-describedby="quote-plain"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled />
+        <p class="quote-lock">The quote appears when the race starts.</p>
+        <p class="focus-hint" id="focus-hint" hidden>Click here or press any key to keep typing</p>
+      </div>
+      <p class="sr-only" id="quote-plain"></p>
+      <div class="quote-foot"><span id="quote-author"></span><span id="quote-meta"></span></div>
+      <div class="type-progress" aria-hidden="true"><span id="type-progress-fill"></span></div>
+      <div class="live">
+        <div id="status-text"><span class="status-dot loading" id="status-dot"></span><span id="status-label">Loading</span></div>
+        <div class="live-stats">
+          <span class="stat-wpm"><b id="wpm-text">0</b> wpm</span>
+          <span><b id="acc-text">100%</b> accuracy</span>
+          <span><b id="err-text">0</b> mistakes</span>
+          <span><b id="time-text">0.0s</b></span>
         </div>
-        <div id="friend-options" hidden>
-          <button id="create-friend-race" class="pill" type="button">Create room</button>
-          <span class="or">or</span>
-          <input id="room-code" maxlength="8" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off">
-          <button id="join-race" class="pill" type="button">Join room</button>
-        </div>
-        <div id="room-status" aria-live="polite"></div>
-        <div id="race-lobby" class="race-lobby" hidden>
-          <p id="lobby-message" aria-live="polite">Waiting for racers to join…</p>
-          <div class="lobby-actions">
-            <button id="change-race-quote" class="btn-ghost" type="button" hidden>Change quote ↻</button>
-            <button id="host-start-race" class="btn-primary" type="button" hidden>Start race</button>
-            <button id="leave-race" class="link-btn" type="button">Leave room</button>
-          </div>
-        </div>
-        <ol id="race-list"></ol>
       </div>
     </section>
 
-    <div class="text-box locked" id="quote-card">
-      <div class="text-box-head"><span class="text-box-label">Quote to type</span><span id="quote-meta"></span></div>
-      <div id="text-display"><span class="note">Loading quote…</span></div>
-      <div id="quote-author" hidden></div>
-      <div class="type-progress" aria-hidden="true"><span id="type-progress-fill"></span></div>
-    </div>
-
-    <div class="input-wrap">
-      <input type="text" id="input-field" placeholder="Start a race to begin typing…"
-             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-             aria-label="Type the quote here" disabled />
-    </div>
-
-    <div class="status-bar">
-      <div id="status-text">
-        <div class="status-dot loading" id="status-dot"></div>
-        <span id="status-label">Loading…</span>
-      </div>
-      <div class="live-stats" aria-live="off">
-        <span class="stat-wpm"><b id="wpm-text">0</b> WPM</span>
-        <span><b id="acc-text">100%</b> ACC</span>
-        <span><b id="err-text">0</b> ERR</span>
-        <span><b id="time-text">0.0s</b></span>
-      </div>
-    </div>
-
-    <div id="results-card" aria-live="polite">
-      <div class="results-head"><span>Test complete</span><span id="pb-badge" hidden>NEW PERSONAL BEST ★</span></div>
-      <div class="results-grid">
-        <div class="result-item"><div class="value" id="final-wpm">0</div><div class="label">WPM</div></div>
-        <div class="result-item"><div class="value" id="final-acc">0%</div><div class="label">Accuracy</div></div>
-        <div class="result-item"><div class="value" id="final-errors">0</div><div class="label">Mistakes</div></div>
-        <div class="result-item"><div class="value" id="final-time">0s</div><div class="label">Time</div></div>
-      </div>
+    <section id="results-card" class="results" aria-live="polite">
+      <div class="results-head"><h2>Finished</h2><span id="pb-badge" class="pb" hidden>New personal best</span></div>
+      <dl class="results-grid">
+        <div class="main"><dt>Speed</dt><dd><span id="final-wpm">0</span><small>wpm</small></dd></div>
+        <div><dt>Accuracy</dt><dd><span id="final-acc">0</span><small>%</small></dd></div>
+        <div><dt>Mistakes</dt><dd id="final-errors">0</dd></div>
+        <div><dt>Time</dt><dd><span id="final-time">0</span><small>s</small></dd></div>
+      </dl>
       <p id="results-note"></p>
       <div class="results-actions">
-        <button id="retry-btn" class="btn-ghost" type="button">Retry this quote</button>
-        <button id="new-race-btn" class="btn-primary" type="button">New race</button>
+        <button id="retry-btn" class="key" type="button">Retry this quote <kbd>R</kbd></button>
+        <button id="new-race-btn" class="key key-primary" type="button">New race</button>
       </div>
-    </div>
+    </section>
+
+    <section class="boards" aria-label="Leaderboard and your progress">
+      <div class="board">
+        <div class="board-head">
+          <h2>Leaderboard</h2>
+          <div class="seg" role="tablist" aria-label="Leaderboard period">
+            <button class="key key-sm" role="tab" data-range="week" aria-selected="true" type="button">This week</button>
+            <button class="key key-sm" role="tab" data-range="all" aria-selected="false" type="button">All time</button>
+          </div>
+        </div>
+        <ol id="leaderboard" class="leaderboard"></ol>
+        <p class="board-note">Each account's best speed. Only races with 85% accuracy or more count.</p>
+      </div>
+      <div class="board">
+        <h2>Your progress</h2>
+        <div id="my-stats"><p class="empty">Loading…</p></div>
+      </div>
+    </section>
   </main>
 
   <div id="race-countdown" hidden aria-live="assertive" aria-atomic="true">
     <div class="countdown-panel">
-      <p class="countdown-kicker">Room <span id="countdown-room"></span></p>
-      <h2 class="countdown-title">Take your place</h2>
-      <div class="countdown-dial"><span id="countdown-number">5</span></div>
-      <p class="countdown-caption">Fingers on the home row…</p>
+      <p class="countdown-title">Hands on the home row</p>
+      <div class="countdown-key"><span id="countdown-number">5</span></div>
+      <p class="countdown-caption">Room <span id="countdown-room"></span></p>
     </div>
   </div>
 
   <footer>
-    <div class="keybind"><kbd>Esc</kbd> Reset</div>
-    <div class="keybind"><kbd>R</kbd> Retry</div>
-    <div class="keybind"><kbd>G</kbd> New quote</div>
-    <div class="keybind"><kbd>D</kbd> Toggle theme</div>
+    <span><kbd>Esc</kbd> start over</span>
+    <span><kbd>R</kbd> retry</span>
+    <span><kbd>G</kbd> new quote</span>
+    <span><kbd>D</kbd> light or dark</span>
   </footer>
 
   <script>
     const $ = id => document.getElementById(id);
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const store = {
       get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (_) { return fallback; } },
       set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} },
     };
+    const signedInUser = document.body.dataset.user || null;
+    const csrfToken = document.querySelector('meta[name=csrf-token]')?.content
+      || document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
 
     // ── State ────────────────────────────────────────────────────
-    let raceIdentity = null, activeRace = null, myName = null, racePoll = null, raceStarted = false;
-    let countdownTimer = null, countdownTarget = null;
+    let raceIdentity = null, activeRace = null, myName = null, raceStarted = false, raceOver = false;
+    let racePoll = null, pollGen = 0, countdownTimer = null, countdownTarget = null;
     let progressTimeout = null, latestProgress = null, progressRequests = Promise.resolve();
     let targetText = '', startTime = null, statsTimer = null, isCompleted = false;
-    let keystrokes = 0, mistakes = 0, prevLength = 0;
+    let keystrokes = 0, mistakes = 0, prevLength = 0, caretIdle = null;
+    let boardData = null, boardRange = 'week';
 
-    const csrfToken    = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
     const identityLabel = $('identity-label');
-    const textDisplay  = $('text-display');
-    const inputField   = $('input-field');
-    const resultsCard  = $('results-card');
+    const textDisplay = $('text-display');
+    const inputField = $('input-field');
+    const quoteCard = $('quote-card');
+    const caret = $('caret');
+    const resultsCard = $('results-card');
 
-    // ── Helpers ──────────────────────────────────────────────────
+    // ── Small helpers ────────────────────────────────────────────
     function escapeHtml(value) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
+    const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
     function setStatus(status) {
       $('status-dot').className = 'status-dot ' + status.toLowerCase().replace(/[^a-z]+/g, '-');
       $('status-label').textContent = status;
@@ -354,42 +418,77 @@
       $('time-text').textContent = elapsed.toFixed(1) + 's';
       $('type-progress-fill').style.width = progress + '%';
     }
-
-    // ── Theme & personal best ────────────────────────────────────
-    function applyTheme(light, save = true) {
-      document.documentElement.classList.toggle('light', light);
-      $('theme-toggle').textContent = light ? '☾' : '☀';
-      if (save) store.set('typing.theme', light ? 'light' : 'dark');
+    function countUp(el, to, decimals = 0, duration = 750) {
+      const token = {}; el._count = token;   // a newer count on the same element cancels this one
+      if (reduceMotion) { el.textContent = Number(to).toFixed(decimals); return; }
+      const start = performance.now(), from = Number(el.textContent) || 0;
+      const step = now => {
+        if (el._count !== token) return;
+        const t = Math.min(1, (now - start) / duration);
+        el.textContent = (from + (to - from) * (1 - Math.pow(1 - t, 3))).toFixed(decimals);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
-    applyTheme(document.documentElement.classList.contains('light'), false);
-    $('theme-toggle').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('light')));
+    function pressKey(button) {   // keyboard shortcuts visibly press their on-screen key
+      if (!button) return;
+      button.classList.add('pressed');
+      setTimeout(() => button.classList.remove('pressed'), 110);
+    }
+
+    // ── Headline types itself (with one honest typo) ─────────────
+    (function typeHeadline() {
+      const el = $('headline-text');
+      const finalText = el.textContent;
+      if (reduceMotion) return;
+      const typo = 'How fast can you tpye';
+      const frames = [];   // [text to show, ms before the next frame]
+      for (let i = 1; i <= typo.length; i++) frames.push([typo.slice(0, i), 45 + Math.random() * 70]);
+      frames[frames.length - 1][1] = 480;            // a beat to notice the typo
+      for (let i = 1; i <= 3; i++) frames.push([typo.slice(0, -i), 95]);
+      for (let i = typo.length - 2; i <= finalText.length; i++) frames.push([finalText.slice(0, i), 55 + Math.random() * 60]);
+      el.textContent = '';
+      let i = 0;
+      const next = () => { const [text, wait] = frames[i++]; el.textContent = text; if (i < frames.length) setTimeout(next, wait); };
+      setTimeout(next, 300);
+    })();
+
+    // ── Theme ────────────────────────────────────────────────────
+    function applyTheme(dark, save = true) {
+      document.documentElement.classList.toggle('dark', dark);
+      $('theme-toggle').textContent = dark ? '☀' : '☾';
+      if (save) store.set('typing.theme', dark ? 'dark' : 'light');
+      moveCaret();
+    }
+    applyTheme(document.documentElement.classList.contains('dark'), false);
+    $('theme-toggle').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+    // ── Personal best (server best for accounts, this browser for guests) ──
+    let serverBest = 0;
     function renderBest() {
-      const best = store.get('typing.best', 0);
+      const best = Math.max(store.get('typing.best', 0), serverBest);
       $('best-chip').hidden = !best;
       $('best-wpm').textContent = best;
     }
     renderBest();
 
-    // ── Clock ────────────────────────────────────────────────────
-    const tickClock = () => { $('clock').textContent = new Date().toLocaleTimeString(); };
-    tickClock(); setInterval(tickClock, 1000);
-
     // ── Identity ─────────────────────────────────────────────────
+    function chooseRaceIdentity(kind) {
+      raceIdentity = kind;
+      $('guest-choice').classList.toggle('selected', kind === 'Guest');
+      $('account-choice')?.classList.toggle('selected', kind === 'Account');
+      $('guest-choice').setAttribute('aria-pressed', kind === 'Guest');
+      $('account-choice')?.setAttribute('aria-pressed', kind === 'Account');
+    }
     $('guest-choice').addEventListener('click', () => chooseRaceIdentity('Guest'));
     $('account-choice')?.addEventListener('click', () => chooseRaceIdentity('Account'));
+    chooseRaceIdentity(signedInUser ? 'Account' : 'Guest');
     $('signup-toggle')?.addEventListener('click', e => {
       e.preventDefault();
       const form = $('signup-form');
       form.hidden = !form.hidden;
       if (!form.hidden) form.querySelector('input[name=username]').focus();
     });
-    function chooseRaceIdentity(kind) {
-      raceIdentity = kind;
-      $('guest-choice').classList.toggle('selected', kind === 'Guest');
-      $('account-choice')?.classList.toggle('selected', kind === 'Account');
-      identityLabel.textContent = kind === 'Account' ? 'Signed-in account selected.' : 'Guest selected. You can race without an account.';
-      $('race-actions').hidden = false;
-    }
     function raceName() {
       if (raceIdentity !== 'Guest') return '';
       try { return (sessionStorage.raceName ||= `Guest-${Math.floor(1000 + Math.random() * 9000)}`); }
@@ -398,12 +497,16 @@
 
     // ── Server calls ─────────────────────────────────────────────
     async function raceRequest(url, method = 'GET', body = null) {
-      const options = { method, headers: { 'X-CSRFToken': csrfToken } };
+      const options = { method, headers: { 'X-CSRFToken': csrfToken }, credentials: 'same-origin' };
       if (body) { options.headers['Content-Type'] = 'application/x-www-form-urlencoded'; options.body = new URLSearchParams(body); }
       const response = await fetch(url, options);
       let data = {};
       try { data = await response.json(); } catch (_) {}
-      if (!response.ok) throw new Error(data.error || (response.status === 404 ? 'That room does not exist.' : 'Race request failed. Please try again.'));
+      if (!response.ok) {
+        if (response.status === 404) throw new Error('There is no room with that code. Check it and try again.');
+        if (response.status === 403 && !data.error) throw new Error('Your session expired. Reload the page and try again.');
+        throw new Error(data.error || 'The server did not respond. Try again in a moment.');
+      }
       return data;
     }
     function queueRaceProgress(stats, immediate = false) {
@@ -413,22 +516,44 @@
         const payload = latestProgress, code = activeRace;
         latestProgress = null; progressTimeout = null;
         if (!code) return;
-        progressRequests = progressRequests.then(() => raceRequest(`/race/${code}/progress/`, 'POST', payload)).catch(() => {});
+        progressRequests = progressRequests
+          .then(() => raceRequest(`/race/${code}/progress/`, 'POST', payload))
+          .then(data => { if (data.finished && isCompleted) applyOfficialResult(data); })
+          .catch(() => {});
       }, immediate ? 0 : 400);
+    }
+    let lastRun = null;   // { localBestBefore, accuracy } for the run that just finished
+    function applyOfficialResult(data) {
+      // The server measures the finishing speed; use that number everywhere so it matches the leaderboard.
+      if (resultsCard.classList.contains('visible')) countUp($('final-wpm'), data.wpm, 0, 400);
+      $('wpm-text').textContent = data.wpm;
+      if (lastRun) {
+        const isBest = data.wpm > Math.max(lastRun.localBestBefore, serverBest) && lastRun.accuracy >= 85;
+        store.set('typing.best', isBest ? data.wpm : lastRun.localBestBefore);
+        $('pb-badge').hidden = !isBest;
+        renderBest();
+        lastRun = null;
+      }
+      if (data.saved) loadBoards();
     }
 
     // ── Rooms ────────────────────────────────────────────────────
-    function stopRaceTimers() {
-      if (racePoll) clearInterval(racePoll);
-      racePoll = null;
-      stopRaceCountdown();
+    function schedulePoll(delay) {
+      const gen = ++pollGen;
+      clearTimeout(racePoll);
+      if (!activeRace || raceOver) return;
+      const wait = delay ?? (document.hidden ? 6000 : isCompleted ? 3000 : 1200);
+      racePoll = setTimeout(async () => { await refreshRace(); if (gen === pollGen) schedulePoll(); }, wait);
     }
+    function stopRaceTimers() { pollGen++; clearTimeout(racePoll); racePoll = null; stopRaceCountdown(); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && activeRace && !raceOver) schedulePoll(0); });
+
     async function enterRace(code = null, friendMode = false) {
       if (!raceIdentity) return;
-      $('room-status').textContent = '';
-      if (code !== null && !code) { $('room-status').textContent = 'Enter a room code first.'; $('room-code').focus(); return; }
+      $('room-status').innerHTML = '';
+      if (code !== null && !code) { showRoomError(new Error('Type the room code your friend sent you.')); $('room-code').focus(); return; }
       stopRaceTimers();
-      raceStarted = false;
+      raceStarted = false; raceOver = false;
       const body = { name: raceName() };
       let data;
       if (code) data = await raceRequest(`/race/${encodeURIComponent(code)}/join/`, 'POST', body);
@@ -437,43 +562,73 @@
         data = await raceRequest('/race/create/', 'POST', body);
       }
       activeRace = data.code; myName = data.name;
+      history.replaceState(null, '', `?room=${encodeURIComponent(activeRace)}`);
       if (data.quote !== targetText) setQuote(data.quote, '');
       actionReset();
       document.body.classList.add('in-room');
-      $('quote-card').classList.add('locked');
+      quoteCard.classList.add('locked');
       document.querySelector('#race-actions .mode-options').hidden = true;
       $('friend-options').hidden = true;
-      identityLabel.textContent = `Racing as ${data.name} · room ${data.code}`;
-      $('room-status').innerHTML = friendMode
-        ? `<div class="room-share-card"><div class="room-share-copy"><span class="room-share-label">Invite a friend · room code</span><strong class="room-share-code">${escapeHtml(activeRace)}</strong><div class="room-share-hint">Send this code to anyone you want in your race.</div></div><button id="copy-room-code" class="btn-primary" type="button" data-code="${escapeHtml(activeRace)}">Copy code</button></div>`
-        : '<div class="solo-room-note">Solo run · just you and the clock. Start when you’re ready.</div>';
+      identityLabel.textContent = `Racing as ${data.name} in room ${data.code}`;
+      if (friendMode) {
+        $('room-status').innerHTML = `<div class="invite"><div><p>Send this to your friends</p><strong class="invite-code">${escapeHtml(activeRace)}</strong></div>
+          <div class="invite-actions"><button class="key" type="button" data-copy="code">Copy code</button><button class="key key-primary" type="button" data-copy="link">Copy invite link</button></div></div>`;
+      } else {
+        $('room-status').innerHTML = '<p class="solo-note">A solo run. Press start when you’re ready.</p>';
+      }
       $('race-lobby').hidden = false;
       $('host-start-race').disabled = false;
-      inputField.placeholder = 'Waiting for the race to start…';
-      racePoll = setInterval(refreshRace, 1200);
-      refreshRace();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      await refreshRace();
+      schedulePoll();
     }
     function leaveRace() {
       stopRaceTimers();
-      activeRace = null; myName = null; raceStarted = false;
+      activeRace = null; myName = null; raceStarted = false; raceOver = false;
+      history.replaceState(null, '', location.pathname);
       document.body.classList.remove('in-room');
       $('race-lobby').hidden = true;
       $('room-status').innerHTML = '';
-      $('race-list').innerHTML = '';
+      laneEls.clear(); $('race-list').innerHTML = '';
       document.querySelector('#race-actions .mode-options').hidden = false;
       $('friend-options').hidden = true;
-      $('quote-card').classList.add('locked');
-      identityLabel.textContent = 'Pick a lane for your next race.';
-      inputField.placeholder = 'Start a race to begin typing…';
+      quoteCard.classList.add('locked');
+      identityLabel.textContent = '';
       actionRegenerate();
     }
+
+    // Lanes are updated in place so each racer's key slides along its track.
+    const laneEls = new Map();
     function renderRacers(participants) {
-      $('race-list').innerHTML = participants.map(p => {
+      const list = $('race-list');
+      const seen = new Set();
+      participants.forEach((p, index) => {
+        seen.add(p.name);
+        let li = laneEls.get(p.name);
+        if (!li) {
+          li = document.createElement('li');
+          li.className = 'lane';
+          li.innerHTML = '<span class="lane-name"></span><div class="lane-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="lane-car"></span></div><span class="lane-place"></span>';
+          laneEls.set(p.name, li);
+        }
         const me = p.name === myName;
-        const place = p.place ? (['🥇', '🥈', '🥉'][p.place - 1] || `#${p.place}`) : '';
-        return `<li class="racer-row${me ? ' me' : ''}"><span class="racer-place">${place}</span><span class="racer-name">${escapeHtml(p.name)}${me ? '<span class="you">YOU</span>' : ''}</span><div class="progress-track" role="progressbar" aria-label="${escapeHtml(p.name)} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress}"><span class="progress-fill" style="width:${p.progress}%"></span><span class="progress-value">${p.progress}%</span></div><span class="racer-metrics"><span>${p.wpm} WPM</span><span>${p.accuracy}% ACC</span></span></li>`;
-      }).join('');
+        li.classList.toggle('me', me);
+        li.classList.toggle('done', p.finished);
+        li.classList.toggle('winner', p.place === 1);
+        li.querySelector('.lane-name').textContent = me ? `${p.name} (you)` : p.name;
+        const track = li.querySelector('.lane-track');
+        track.setAttribute('aria-valuenow', p.progress);
+        track.setAttribute('aria-label', `${p.name}: ${p.progress}% done, ${p.wpm} words per minute`);
+        const car = li.querySelector('.lane-car');
+        car.textContent = p.wpm;
+        car.style.left = p.progress + '%';
+        car.style.transform = `translateX(-${p.progress}%)`;
+        li.querySelector('.lane-place').textContent = p.place ? ordinal(p.place) : `${p.progress}%`;
+        if (list.children[index] !== li) list.insertBefore(li, list.children[index] || null);
+      });
+      for (const [name, li] of laneEls) if (!seen.has(name)) { li.remove(); laneEls.delete(name); }
     }
+
     async function refreshRace() {
       if (!activeRace) return;
       const code = activeRace;
@@ -493,8 +648,7 @@
           changeQuoteButton.hidden = true;
           if (!raceStarted) {
             raceStarted = true;
-            $('quote-card').classList.remove('locked');
-            inputField.placeholder = 'Type the quote above…';
+            quoteCard.classList.remove('locked');
             actionReset();
             startTime = Date.now();      // the clock runs from "go", like a real race
             startStatsTimer();
@@ -503,34 +657,34 @@
           inputField.disabled = isCompleted;
           const mine = state.participants.find(p => p.name === myName);
           if (isCompleted && mine?.place) {
-            const others = state.participant_count - 1;
-            const note = others ? `You finished ${ordinal(mine.place)} of ${state.participant_count}.` : 'Solo run complete.';
-            const waiting = state.participants.some(p => !p.finished) ? ' Waiting for the others…' : '';
-            lobbyMessage.textContent = note + waiting;
+            const note = state.participant_count > 1 ? `You finished ${ordinal(mine.place)} of ${state.participant_count}.` : 'Solo run complete.';
+            const stillRacing = state.participants.some(p => !p.finished);
+            lobbyMessage.textContent = note + (stillRacing ? ' Waiting for the others.' : '');
             $('results-note').textContent = note;
+            if (!stillRacing) raceOver = true;
           } else if (!isCompleted) {
-            lobbyMessage.textContent = 'Race is live. Find your rhythm!';
+            lobbyMessage.textContent = 'Go! Type the quote below.';
           }
         } else if (countdownActive) {
           inputField.disabled = true;
-          lobbyMessage.textContent = 'Get ready — the race is about to begin.';
+          lobbyMessage.textContent = 'Starting…';
           startButton.hidden = true;
           changeQuoteButton.hidden = true;
           setStatus('Get ready');
         } else {
           inputField.disabled = true;
+          const n = state.participant_count;
           lobbyMessage.textContent = state.can_start
-            ? `${state.participant_count} racer${state.participant_count === 1 ? '' : 's'} in the room. Start when everyone is ready.`
-            : 'You’re in the room. The host will start the race when everyone is ready.';
+            ? `${n} racer${n === 1 ? '' : 's'} in the room. Start when everyone is here.`
+            : 'You’re in. The host starts the race.';
           startButton.hidden = !state.can_start;
           changeQuoteButton.hidden = !state.can_start;
           setStatus('Waiting');
         }
       } catch (e) { $('lobby-message').textContent = e.message; }
     }
-    const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
-    // ── Countdown overlay ────────────────────────────────────────
+    // ── Countdown ────────────────────────────────────────────────
     function beginRaceCountdown(startsAt) {
       if (raceStarted || countdownTarget === startsAt) return;
       if (countdownTimer) clearInterval(countdownTimer);
@@ -538,20 +692,28 @@
       const overlay = $('race-countdown'), number = $('countdown-number');
       $('countdown-room').textContent = activeRace || '';
       overlay.hidden = false;
+      if (!reduceMotion) overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
       let previous = null;
       const tick = () => {
         const remaining = startsAt - Date.now();
         if (remaining <= 0) {
           clearInterval(countdownTimer); countdownTimer = null;
           overlay.hidden = true;
-          setTimeout(refreshRace, 100);
+          setTimeout(refreshRace, 60);
           return;
         }
         const seconds = Math.ceil(remaining / 1000);
         if (seconds !== previous) {
           number.textContent = seconds;
-          number.style.animation = 'none'; void number.offsetWidth; number.style.animation = '';
           previous = seconds;
+          if (!reduceMotion) {
+            number.parentElement.animate([
+              { transform: 'translateY(0)', boxShadow: '0 10px 0 var(--key-side), 0 26px 50px var(--key-shadow)' },
+              { transform: 'translateY(8px)', boxShadow: '0 2px 0 var(--key-side), 0 8px 18px var(--key-shadow)', offset: .25 },
+              { transform: 'translateY(0)', boxShadow: '0 10px 0 var(--key-side), 0 26px 50px var(--key-shadow)' },
+            ], { duration: 380, easing: 'cubic-bezier(.3,.7,.3,1)' });
+            number.animate([{ opacity: .2, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+          }
         }
       };
       tick();
@@ -564,20 +726,27 @@
     }
 
     // ── Lobby buttons ────────────────────────────────────────────
-    const showRoomError = e => { $('room-status').textContent = e.message; };
+    function showRoomError(e) { $('room-status').innerHTML = `<p class="room-error">${escapeHtml(e.message)}</p>`; }
     $('start-race').addEventListener('click', () => enterRace().catch(showRoomError));
-    $('friend-mode').addEventListener('click', () => { $('friend-options').hidden = false; $('room-code').focus(); });
+    $('friend-mode').addEventListener('click', () => {
+      const options = $('friend-options');
+      options.hidden = !options.hidden;
+      if (!options.hidden) $('room-code').focus();
+    });
     $('create-friend-race').addEventListener('click', () => enterRace(null, true).catch(showRoomError));
     $('join-race').addEventListener('click', () => enterRace($('room-code').value.trim(), true).catch(showRoomError));
     $('room-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('join-race').click(); });
     $('leave-race').addEventListener('click', leaveRace);
-    $('new-race-btn').addEventListener('click', () => { leaveRace(); $('race-actions').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('new-race-btn').addEventListener('click', leaveRace);
     $('retry-btn').addEventListener('click', () => actionReset());
     $('room-status').addEventListener('click', async event => {
-      const button = event.target.closest('#copy-room-code');
+      const button = event.target.closest('[data-copy]');
       if (!button) return;
-      try { await navigator.clipboard.writeText(button.dataset.code); button.textContent = 'Copied ✓'; }
-      catch (_) { button.textContent = button.dataset.code; }
+      const text = button.dataset.copy === 'link' ? `${location.origin}/?room=${activeRace}` : activeRace;
+      const original = button.textContent;
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+      catch (_) { button.textContent = text; return; }
+      setTimeout(() => { button.textContent = original; }, 1600);
     });
     $('host-start-race').addEventListener('click', async () => {
       const button = $('host-start-race');
@@ -600,10 +769,10 @@
     function setQuote(text, author) {
       targetText = text;
       inputField.maxLength = text.length;
+      $('quote-plain').textContent = text;
       const words = text.trim().split(/\s+/).length;
-      $('quote-meta').textContent = `${words} words · ${text.length} chars`;
+      $('quote-meta').textContent = `${words} words`;
       $('quote-author').textContent = author ? `— ${author}` : '';
-      $('quote-author').hidden = !author;
       renderText('');
     }
     function renderText(typed) {
@@ -611,12 +780,27 @@
       const parts = [];
       for (let i = 0; i < targetText.length; i++) {
         const ch = targetText[i];
-        let cls = i < typed.length ? (typed[i] === ch ? 'char-correct' : 'char-incorrect') : 'char-pending';
-        if (i === typed.length) cls += ' char-cursor';
+        const cls = i < typed.length ? (typed[i] === ch ? 'char-correct' : 'char-incorrect') : 'char-pending';
         parts.push(`<span class="${cls}">${escapeHtml(ch)}</span>`);
       }
       textDisplay.innerHTML = parts.join('');
+      moveCaret(typed.length);
     }
+    function moveCaret(index = inputField.value.length) {
+      const spans = textDisplay.querySelectorAll('span:not(.note)');
+      if (!spans.length || isCompleted) { caret.hidden = true; return; }
+      caret.hidden = false;
+      const atEnd = index >= spans.length;
+      const span = spans[Math.min(index, spans.length - 1)];
+      const x = span.offsetLeft + (atEnd ? span.offsetWidth : 0);
+      const h = span.offsetHeight * .78;
+      const y = span.offsetTop + (span.offsetHeight - h) / 2;
+      caret.style.height = h + 'px';
+      caret.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    window.addEventListener('resize', () => moveCaret());
+    document.fonts?.ready.then(() => moveCaret());
+
     function computeStats() {
       const typed = inputField.value;
       let correct = 0, prefix = 0, inPrefix = true;
@@ -639,19 +823,30 @@
 
     inputField.addEventListener('paste', e => e.preventDefault());
     inputField.addEventListener('drop', e => e.preventDefault());
+    inputField.addEventListener('focus', () => { $('focus-hint').hidden = true; });
+    inputField.addEventListener('blur', () => {
+      setTimeout(() => { $('focus-hint').hidden = !(raceStarted && !isCompleted && document.activeElement !== inputField); }, 150);
+    });
     inputField.addEventListener('input', () => {
       if (isCompleted || !targetText) return;
       const typed = inputField.value;
+      let newMistake = false;
       for (let i = prevLength; i < typed.length; i++) {   // every new character counts toward accuracy
         keystrokes++;
-        if (typed[i] !== targetText[i]) mistakes++;
+        if (typed[i] !== targetText[i]) { mistakes++; newMistake = true; }
       }
       prevLength = typed.length;
       if (startTime === null && typed.length) startTime = Date.now();
       startStatsTimer();
 
+      caret.classList.add('moving');
+      clearTimeout(caretIdle);
+      caretIdle = setTimeout(() => caret.classList.remove('moving'), 500);
+      if (newMistake && !reduceMotion) {
+        quoteCard.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 160 });
+      }
+
       const isMistake = !targetText.startsWith(typed);
-      inputField.classList.toggle('error', isMistake);
       renderText(typed);
       const stats = computeStats();
       showStats(stats);
@@ -666,17 +861,26 @@
       clearInterval(statsTimer); statsTimer = null;
       isCompleted = true;
       inputField.disabled = true;
+      caret.hidden = true;
       setStatus('Completed');
-      $('final-wpm').textContent = stats.wpm;
-      $('final-acc').textContent = stats.accuracy + '%';
-      $('final-errors').textContent = mistakes;
-      $('final-time').textContent = stats.elapsed.toFixed(1) + 's';
-      const best = store.get('typing.best', 0);
-      $('pb-badge').hidden = !(stats.wpm > best && stats.accuracy >= 85);
-      if (!$('pb-badge').hidden) { store.set('typing.best', stats.wpm); renderBest(); }
+      const localBestBefore = store.get('typing.best', 0);
+      lastRun = { localBestBefore, accuracy: stats.accuracy };
+      const isBest = stats.wpm > Math.max(localBestBefore, serverBest) && stats.accuracy >= 85;
+      if (isBest) { store.set('typing.best', stats.wpm); renderBest(); }
+      $('pb-badge').hidden = !isBest;
       $('results-note').textContent = '';
       resultsCard.classList.add('visible');
-      resultsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      ['final-wpm', 'final-acc', 'final-errors', 'final-time'].forEach(id => { $(id).textContent = '0'; });
+      countUp($('final-wpm'), stats.wpm);
+      countUp($('final-acc'), stats.accuracy);
+      countUp($('final-errors'), mistakes, 0, 500);
+      countUp($('final-time'), stats.elapsed, 1);
+      if (!reduceMotion) {
+        resultsCard.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        if (isBest) $('pb-badge').animate([{ transform: 'translateY(-6px) rotate(-4deg)', opacity: 0 }, { transform: 'translateY(0) rotate(0)', opacity: 1 }], { duration: 420, delay: 500, fill: 'backwards', easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      }
+      resultsCard.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      schedulePoll(0);
     }
 
     function actionReset() {
@@ -685,9 +889,9 @@
       keystrokes = 0; mistakes = 0; prevLength = 0;
       setStatus(activeRace && !raceStarted ? 'Waiting' : 'Ready');
       showStats();
-      inputField.classList.remove('error');
       inputField.disabled = !raceStarted;
       inputField.value = '';
+      $('focus-hint').hidden = true;
       if (raceStarted) inputField.focus();
       resultsCard.classList.remove('visible');
       $('pb-badge').hidden = true;
@@ -698,20 +902,76 @@
       if (activeRace) return;
       actionReset();
       targetText = '';
-      $('quote-author').hidden = true;
+      $('quote-author').textContent = '';
       $('quote-meta').textContent = '';
-      textDisplay.innerHTML = '<span class="note">Fetching a fresh quote…</span>';
+      caret.hidden = true;
+      textDisplay.innerHTML = '<span class="note">Loading a quote…</span>';
       setStatus('Loading');
       try {
         const res = await fetch('/quote/');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`the server answered ${res.status}`);
         const data = await res.json();
         if (activeRace) return;          // a room was joined meanwhile; its quote wins
         setQuote(data.quote, data.author || '');
       } catch (err) {
-        textDisplay.innerHTML = `<span class="note error">Couldn't load a quote (${escapeHtml(err.message)}). Press G to try again.</span>`;
+        textDisplay.innerHTML = `<span class="note error">The quote didn't load (${escapeHtml(err.message)}). Press G to try again.</span>`;
       }
       setStatus('Ready');
+    }
+
+    // ── Leaderboard & personal progress ──────────────────────────
+    function renderLeaderboard() {
+      const list = $('leaderboard');
+      const rows = boardData?.[boardRange] || [];
+      if (!rows.length) {
+        list.innerHTML = `<li class="empty">${boardRange === 'week' ? 'Nobody has finished a ranked race this week.' : 'No ranked races yet.'} ${signedInUser ? 'Finish one to take first place.' : 'Sign in and finish a race to take first place.'}</li>`;
+        return;
+      }
+      list.innerHTML = rows.map((r, i) => `<li class="${r.name === signedInUser ? 'me' : ''}"><span class="rank">${i + 1}</span><span class="name">${escapeHtml(r.name)}</span><span class="score">${r.wpm} <small>wpm</small></span><span class="runs">${r.races} race${r.races === 1 ? '' : 's'}</span></li>`).join('');
+      if (!reduceMotion) [...list.children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 35, fill: 'backwards', easing: 'ease-out' }));
+    }
+    document.querySelectorAll('.seg [data-range]').forEach(tab => tab.addEventListener('click', () => {
+      boardRange = tab.dataset.range;
+      document.querySelectorAll('.seg [data-range]').forEach(t => t.setAttribute('aria-selected', t === tab));
+      renderLeaderboard();
+    }));
+
+    function sparkline(points) {
+      const W = 320, H = 96, pad = 8;
+      const values = points.map(p => p.wpm);
+      const min = Math.min(...values), max = Math.max(...values);
+      const span = Math.max(max - min, 1);
+      const xy = values.map((v, i) => [pad + (values.length === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (values.length - 1)), H - pad - (v - min) / span * (H - 2 * pad - 14)]);
+      const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${H} L${xy[0][0].toFixed(1)},${H} Z`;
+      const [lx, ly] = xy[xy.length - 1];
+      return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your speed over the last ${values.length} races, from ${values[0]} to ${values[values.length - 1]} words per minute">
+        <path class="area" d="${area}"/><path class="line" d="${line}"/><circle class="dot" cx="${lx}" cy="${ly}" r="5"/>
+        <text x="${W}" y="10" text-anchor="end">${max} wpm</text></svg>`;
+    }
+    function renderMyStats(me) {
+      const box = $('my-stats');
+      if (!me.signed_in) {
+        box.innerHTML = '<p class="empty">Sign in to save every race and watch your speed improve.</p><p class="board-actions"><a class="key key-primary" href="/account/login/">Sign in</a><a class="key" href="#signup" id="signup-from-board">Create account</a></p>';
+        $('signup-from-board')?.addEventListener('click', e => { e.preventDefault(); $('signup-toggle')?.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        return;
+      }
+      serverBest = me.best; renderBest();
+      if (!me.races) { box.innerHTML = '<p class="empty">Finish a race and your speed chart starts here.</p>'; return; }
+      box.innerHTML = `<dl class="my-numbers"><div><dt>Best</dt><dd>${me.best}</dd></div><div><dt>Average (last ${me.recent.length})</dt><dd>${me.average}</dd></div><div><dt>Races</dt><dd>${me.races}</dd></div></dl>${me.recent.length > 1 ? sparkline(me.recent) : '<p class="empty">Two more races and you’ll see a chart.</p>'}`;
+      const path = box.querySelector('.spark .line');
+      if (path && !reduceMotion) {
+        const length = path.getTotalLength();
+        path.animate([{ strokeDasharray: length, strokeDashoffset: length }, { strokeDasharray: length, strokeDashoffset: 0 }], { duration: 900, easing: 'ease-out' });
+        box.querySelector('.spark .area').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 500, fill: 'backwards' });
+        box.querySelector('.spark .dot').animate([{ transform: 'scale(0)', transformOrigin: 'center', transformBox: 'fill-box' }, { transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], { duration: 300, delay: 850, fill: 'backwards', easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      }
+    }
+    async function loadBoards() {
+      try { boardData = await raceRequest('/leaderboard/'); renderLeaderboard(); }
+      catch (_) { $('leaderboard').innerHTML = '<li class="empty">The leaderboard didn’t load. Reload the page to try again.</li>'; }
+      try { renderMyStats(await raceRequest('/me/stats/')); }
+      catch (_) { $('my-stats').innerHTML = '<p class="empty">Your stats didn’t load. Reload the page to try again.</p>'; }
     }
 
     // ── Keyboard shortcuts ───────────────────────────────────────
@@ -720,13 +980,23 @@
       const inField = tag === 'INPUT' || tag === 'TEXTAREA';
       if (e.key === 'Escape' && document.activeElement === inputField) { actionReset(); return; }
       if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+      // During a live race, any typing key jumps back into the quote.
+      if (raceStarted && !isCompleted && e.key.length === 1) { inputField.focus(); return; }
       const key = e.key.toLowerCase();
-      if (key === 'r') { e.preventDefault(); actionReset(); }
+      if (key === 'r') { e.preventDefault(); pressKey($('retry-btn')); actionReset(); }
       else if (key === 'g') { e.preventDefault(); actionRegenerate(); }
-      else if (key === 'd') { e.preventDefault(); $('theme-toggle').click(); }
+      else if (key === 'd') { e.preventDefault(); pressKey($('theme-toggle')); $('theme-toggle').click(); }
     });
 
-    actionRegenerate();
+    // ── Start ────────────────────────────────────────────────────
+    actionRegenerate().then(() => {
+      const room = new URLSearchParams(location.search).get('room');
+      if (room) {
+        $('room-code').value = room.toUpperCase();
+        enterRace(room, true).catch(e => { history.replaceState(null, '', location.pathname); $('friend-options').hidden = false; showRoomError(e); });
+      }
+    });
+    loadBoards();
   </script>
 </body>
 </html>
