@@ -86,7 +86,7 @@
 
     /* ── Page ── */
     main { flex:1; width:min(980px, calc(100% - 2rem)); margin:0 auto; padding:clamp(1.5rem,6vh,4rem) 0 3rem; display:flex; flex-direction:column; gap:2rem; }
-    body.in-room .hero-only { display:none !important; }
+    body.in-room .hero-only, body.in-learn .hero-only { display:none !important; }
 
     .intro { max-width:40rem; }
     .headline { font-size:clamp(2.6rem,8vw,5.2rem); line-height:.98; font-weight:850; letter-spacing:-.035em;
@@ -224,6 +224,64 @@
     footer { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem 1.6rem; padding:1.4rem 1rem 1.8rem; color:var(--muted); font-size:.86rem; }
     footer span { display:inline-flex; align-items:center; gap:.45rem; }
 
+    /* ── Type Faster: lessons, finger guide, coach ── */
+    .key-gold { --side:var(--gold-side); background:var(--gold); color:var(--gold-ink); }
+    .key-gold:hover { background:color-mix(in srgb, var(--gold) 90%, white); }
+    body.in-learn #race-actions, body.in-learn .boards, body.in-learn #results-card { display:none !important; }
+    body.in-learn:not(.learn-run) .typing { display:none; }
+
+    .learn-home { display:grid; gap:1.6rem; }
+    .learn-intro h2 { font-size:clamp(2.2rem,6vw,3.6rem); line-height:1; font-weight:850; letter-spacing:-.03em; font-variation-settings:"CASL" 1; }
+    .learn-intro .lede { margin-top:.8rem; }
+    .learn-progress { margin-top:.6rem; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums; }
+    .weak { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.2rem; border-radius:14px; background:var(--accent-soft); }
+    .weak .empty { margin:0; }
+    .weak-list { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+    .weak-label { font-weight:650; font-variation-settings:"CASL" .5; }
+    .weak-key { display:inline-flex; align-items:center; gap:.45rem; color:var(--muted); font-size:.9rem; }
+    .lesson-grid { list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(15.5rem, 1fr)); gap:1.2rem 1.1rem; padding-bottom:.4rem; }
+    .lesson-grid > li { display:flex; }
+    .key.lesson-card { width:100%; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:.4rem; padding:1rem 1.1rem 1.15rem; border-radius:14px; text-align:left; font-weight:500; }
+    .lesson-step { color:var(--muted); font-size:.82rem; }
+    .lesson-name { font-size:1.08rem; font-weight:750; line-height:1.25; font-variation-settings:"CASL" .5; }
+    .lesson-keys { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; min-height:1.6rem; color:var(--muted); font-size:.88rem; line-height:1.3; }
+    .lesson-meta { display:flex; align-items:center; justify-content:space-between; gap:.6rem; width:100%; margin-top:auto; padding-top:.35rem; color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; }
+    .key.lesson-card.next:not(:active) { --side:var(--accent-side); box-shadow:0 4px 0 var(--side), 0 0 0 2px var(--accent) inset, 0 7px 14px var(--key-shadow); }
+    .up-next { color:var(--accent); font-weight:700; }
+    .stars { letter-spacing:.08em; white-space:nowrap; }
+    .stars .on { color:var(--gold-side); }
+    html.dark .stars .on { color:var(--gold); }
+    .stars .off { color:var(--faint); }
+    .learn-foot { padding-top:.4rem; }
+
+    .learn-bar { display:grid; grid-template-columns:1fr auto; align-items:end; gap:.3rem 1.5rem; }
+    .learn-bar .text-btn { grid-column:1 / -1; justify-self:start; padding-left:0; }
+    .learn-bar h2 { font-size:clamp(1.6rem,4vw,2.4rem); font-weight:850; line-height:1.1; letter-spacing:-.02em; font-variation-settings:"CASL" 1; }
+    .lesson-goal { color:var(--muted); font-weight:600; }
+    .lesson-tip { grid-column:1 / -1; color:var(--muted); max-width:44rem; }
+
+    .kbd-wrap { display:grid; justify-items:center; gap:.9rem; }
+    .finger-hint { min-height:1.6em; text-align:center; font-weight:600; font-variation-settings:"CASL" .4; }
+    .kbd { --u:min(2.7rem, calc((100vw - 5rem) / 13.5)); --gap:clamp(.15rem, .9vw, .35rem);
+      display:grid; gap:var(--gap); width:max-content; max-width:100%; padding:clamp(.5rem,2vw,1rem); border-radius:16px; background:var(--plate-deep); }
+    .kbd-row { display:flex; gap:var(--gap); }
+    .kgap { flex:none; width:calc(var(--u) * var(--w, 1)); }
+    .kcap { position:relative; flex:none; display:grid; place-items:center; width:calc(var(--u) * var(--w, 1)); height:var(--u); border-radius:8px;
+      background:var(--key); box-shadow:0 3px 0 var(--key-side); color:var(--ink);
+      font:600 max(.55rem, calc(var(--u) * .34)) var(--mono); font-variation-settings:"MONO" 1; text-transform:uppercase;
+      transition:background .1s ease, transform .08s ease, box-shadow .08s ease; }
+    .kcap.mod { color:var(--muted); font-size:max(.5rem, calc(var(--u) * .26)); font-weight:500; }
+    .kcap.home::after { content:''; position:absolute; bottom:18%; width:34%; height:2px; border-radius:2px; background:var(--faint); }
+    .kcap.new { box-shadow:0 3px 0 var(--key-side), 0 0 0 2px var(--gold) inset; }
+    .kcap.next { background:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 var(--accent-side); animation:nudge 1.1s ease-in-out infinite; }
+    .kcap.hit { background:color-mix(in srgb, var(--accent) 30%, var(--key)); transform:translateY(2px); box-shadow:0 1px 0 var(--key-side); }
+    .kcap.miss { background:var(--bad-soft); color:var(--bad); transform:translateY(2px); box-shadow:0 1px 0 var(--bad); }
+    @keyframes nudge { 50% { transform:translateY(2px); box-shadow:0 1px 0 var(--accent-side); } }
+
+    #lesson-result .stars { font-size:1.5rem; }
+    .coach { max-width:46rem; margin-bottom:1.2rem; }
+    @media (max-width:760px) { .learn-bar { grid-template-columns:1fr; } }
+
     @keyframes blink { 50% { opacity:0; } }
     @keyframes pulse { 50% { opacity:.35; } }
 
@@ -237,13 +295,15 @@
       .topbar-tools { gap:.6rem; flex-wrap:nowrap; }
       .live-stats span { white-space:nowrap; }
     }
+    .topbar-tools .key, .topbar-tools .text-btn { white-space:nowrap; }
+    @media (max-width:520px) { .brand-name { display:none; } .topbar { padding-inline:1rem; } }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
 </head>
 <body{% if user.is_authenticated %} data-user="{{ user.username }}"{% endif %}>
 
   <header class="topbar">
-    <a class="brand" href="/"><span class="brand-key" aria-hidden="true">T</span>Touch Typing Test</a>
+    <a class="brand" href="/"><span class="brand-key" aria-hidden="true">T</span><span class="brand-name">Touch Typing Test</span></a>
     <div class="topbar-tools">
       <span class="best" id="best-chip" title="Your personal best" hidden>Best <strong id="best-wpm">0</strong> wpm</span>
       {% if user.is_authenticated %}
@@ -253,6 +313,7 @@
         <a class="text-btn" href="/account/login/">Sign in</a>
         <a class="text-btn" href="#signup" id="signup-toggle">Create account</a>
       {% endif %}
+      <button class="key key-sm" id="learn-toggle" type="button" title="Short lessons that teach you to type faster">Type faster</button>
       <button class="key key-sm" id="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch theme (D)">☾</button>
     </div>
   </header>
@@ -287,6 +348,7 @@
       <div class="mode-options">
         <button class="key key-wide key-primary" id="start-race" type="button"><span class="key-title">Race alone</span><span class="key-sub">Just you and the clock</span></button>
         <button class="key key-wide" id="friend-mode" type="button"><span class="key-title">Race with friends</span><span class="key-sub">Create a room or join one</span></button>
+        <button class="key key-wide key-gold" id="learn-mode" type="button"><span class="key-title">Type faster</span><span class="key-sub">Short lessons from a coach</span></button>
       </div>
       <div id="friend-options" hidden>
         <button id="create-friend-race" class="key" type="button">Create a room</button>
@@ -304,6 +366,24 @@
         </div>
       </div>
       <ol id="race-list" class="lanes" aria-label="Racers"></ol>
+    </section>
+
+    <section id="learn-home" class="learn-home" aria-label="Type faster lessons" hidden>
+      <div class="learn-intro">
+        <h2>Type faster</h2>
+        <p class="lede">Short lessons, one set of keys at a time. Reach each goal to earn stars and unlock a new challenge.</p>
+        <p id="learn-progress" class="learn-progress"></p>
+      </div>
+      <div id="weak-keys" class="weak"></div>
+      <ol id="lesson-grid" class="lesson-grid"></ol>
+      <p class="learn-foot"><button id="reset-learn" class="text-btn" type="button">Reset lesson progress</button></p>
+    </section>
+
+    <section id="learn-bar" class="learn-bar" aria-label="Current lesson" hidden>
+      <button id="lesson-back" class="text-btn" type="button">All lessons</button>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-goal" class="lesson-goal"></p>
+      <p id="lesson-tip" class="lesson-tip"></p>
     </section>
 
     <section class="typing" aria-label="Typing area">
@@ -326,6 +406,27 @@
           <span><b id="err-text">0</b> mistakes</span>
           <span><b id="time-text">0.0s</b></span>
         </div>
+      </div>
+    </section>
+
+    <div id="kbd-wrap" class="kbd-wrap" hidden>
+      <p id="finger-hint" class="finger-hint" aria-live="polite"></p>
+      <div id="kbd" class="kbd" aria-hidden="true"></div>
+    </div>
+
+    <section id="lesson-result" class="results" aria-live="polite">
+      <div class="results-head"><h2 id="lr-title">Lesson passed</h2><span id="lr-stars" class="stars" role="img"></span></div>
+      <dl class="results-grid">
+        <div class="main"><dt>Speed</dt><dd><span id="lr-wpm">0</span><small>wpm</small></dd></div>
+        <div><dt>Accuracy</dt><dd><span id="lr-acc">0</span><small>%</small></dd></div>
+        <div><dt>Mistakes</dt><dd id="lr-err">0</dd></div>
+        <div><dt>Time</dt><dd><span id="lr-time">0</span><small>s</small></dd></div>
+      </dl>
+      <p id="lr-coach" class="coach"></p>
+      <div class="results-actions">
+        <button id="lr-retry" class="key" type="button">Try again <kbd>R</kbd></button>
+        <button id="lr-next" class="key key-primary" type="button">Next lesson</button>
+        <button id="lr-all" class="text-btn" type="button">All lessons</button>
       </div>
     </section>
 
@@ -396,6 +497,7 @@
     let targetText = '', startTime = null, statsTimer = null, isCompleted = false;
     let keystrokes = 0, mistakes = 0, prevLength = 0, caretIdle = null;
     let boardData = null, boardRange = 'week';
+    const learn = { active: false, lesson: null, next: null, runMiss: {} };   // Type Faster mode
 
     const identityLabel = $('identity-label');
     const textDisplay = $('text-display');
@@ -582,7 +684,7 @@
       await refreshRace();
       schedulePoll();
     }
-    function leaveRace() {
+    function leaveRace(regenerate = true) {
       stopRaceTimers();
       activeRace = null; myName = null; raceStarted = false; raceOver = false;
       history.replaceState(null, '', location.pathname);
@@ -594,7 +696,7 @@
       $('friend-options').hidden = true;
       quoteCard.classList.add('locked');
       identityLabel.textContent = '';
-      actionRegenerate();
+      if (regenerate !== false) actionRegenerate();
     }
 
     // Lanes are updated in place so each racer's key slides along its track.
@@ -825,17 +927,21 @@
     inputField.addEventListener('drop', e => e.preventDefault());
     inputField.addEventListener('focus', () => { $('focus-hint').hidden = true; });
     inputField.addEventListener('blur', () => {
-      setTimeout(() => { $('focus-hint').hidden = !(raceStarted && !isCompleted && document.activeElement !== inputField); }, 150);
+      setTimeout(() => { $('focus-hint').hidden = !((raceStarted || learn.lesson) && !isCompleted && document.activeElement !== inputField); }, 150);
     });
     inputField.addEventListener('input', () => {
       if (isCompleted || !targetText) return;
       const typed = inputField.value;
       let newMistake = false;
+      const grew = typed.length > prevLength;
       for (let i = prevLength; i < typed.length; i++) {   // every new character counts toward accuracy
         keystrokes++;
-        if (typed[i] !== targetText[i]) { mistakes++; newMistake = true; }
+        const ok = typed[i] === targetText[i];
+        if (!ok) { mistakes++; newMistake = true; }
+        trackKey(targetText[i], ok);
       }
       prevLength = typed.length;
+      if (grew && learn.lesson) { const at = typed.length - 1; flashKey(typed[at], typed[at] === targetText[at]); }
       if (startTime === null && typed.length) startTime = Date.now();
       startStatsTimer();
 
@@ -848,6 +954,7 @@
 
       const isMistake = !targetText.startsWith(typed);
       renderText(typed);
+      if (learn.lesson) showNextKey();
       const stats = computeStats();
       showStats(stats);
       setStatus(isMistake ? 'Fix typo' : 'Typing');
@@ -863,6 +970,7 @@
       inputField.disabled = true;
       caret.hidden = true;
       setStatus('Completed');
+      if (learn.lesson) { finishLesson(stats); return; }     // lessons keep their own results and never touch personal bests
       const localBestBefore = store.get('typing.best', 0);
       lastRun = { localBestBefore, accuracy: stats.accuracy };
       const isBest = stats.wpm > Math.max(localBestBefore, serverBest) && stats.accuracy >= 85;
@@ -889,17 +997,19 @@
       keystrokes = 0; mistakes = 0; prevLength = 0;
       setStatus(activeRace && !raceStarted ? 'Waiting' : 'Ready');
       showStats();
-      inputField.disabled = !raceStarted;
+      inputField.disabled = !(raceStarted || learn.lesson);
       inputField.value = '';
       $('focus-hint').hidden = true;
-      if (raceStarted) inputField.focus();
+      if (raceStarted || learn.lesson) inputField.focus();
       resultsCard.classList.remove('visible');
+      $('lesson-result').classList.remove('visible');
       $('pb-badge').hidden = true;
       renderText('');
+      if (learn.lesson) showNextKey();
     }
 
     async function actionRegenerate() {
-      if (activeRace) return;
+      if (activeRace || learn.active) return;
       actionReset();
       targetText = '';
       $('quote-author').textContent = '';
@@ -911,7 +1021,7 @@
         const res = await fetch('/quote/');
         if (!res.ok) throw new Error(`the server answered ${res.status}`);
         const data = await res.json();
-        if (activeRace) return;          // a room was joined meanwhile; its quote wins
+        if (activeRace || learn.active) return;   // a room or lesson took over meanwhile
         setQuote(data.quote, data.author || '');
       } catch (err) {
         textDisplay.innerHTML = `<span class="note error">The quote didn't load (${escapeHtml(err.message)}). Press G to try again.</span>`;
@@ -974,6 +1084,365 @@
       catch (_) { $('my-stats').innerHTML = '<p class="empty">Your stats didn’t load. Reload the page to try again.</p>'; }
     }
 
+    // ── Type Faster: lessons, finger guide and coach ─────────────
+    const WORDS = `add ads dad dads fad fads sad as all ask asks fall falls flask flag flags glad gags sag sags lag lags lad lads lass salad salads
+      dash flash gas gash glass half hall has had hash high hill his hid hide shall shell shed sheds shelf fish fist fit fill fills file files
+      field fields fired first filled lake leaf leaks less lie life like likes lid lids light lights lift lifts kid kids kill kills kiss skill
+      skills ski skid skis slid slide slides slip slips slash silk sill sail sails said side sides she shake shakes her here he hers see seed
+      seeds seek seeks sell sells sit site sites set sets seat seats test tests text the that this these they their then there tie tied tide
+      tides tile tiles till tilt trade tried tries trail train trains treat tree trees true try tray trays ride rides rule rules rust rest rise
+      rises rate rates read reads real red relief rid rip rips rail rain rains raise year yes yet your you youth yard yards yarn tire tired
+      tiger tight titles use used user uses up upon our out oat oats off oil oils old once one ones only open opens or order other over owl
+      owls own pad pads page pages paid pail pain paint pair pass past path pay pays peak pear pen pet pets pick picks pie pier pies pile
+      piles pit plan plane planes plate plays pool poor port post pot pots power press price pride print prize pull pulls push quit quite
+      quiet quick quote quotes queen quilt wade wait waits wake walk walks wall walls want wash was watch water way ways we weak wear week
+      weeks well went were west wet what wheel when where which while white who whole why wide wife wild will win wind wine wing wings wire
+      wise wish with wolf wood word words work works world would write writes wrote cab cabs call calls came camp can cane car card cards
+      care cart case cat cats cave cell chair chat cheap check cheese chin city class clay clean clear clock close cloth club coal coat code
+      coffee cold come cook cool copy corn cost could count course cover cow crab cream crew crop cross crowd cry cup cups cut cute vain
+      value van vase vast very view vine visit voice vote bad bag bake ball band bank bar base bat bath be beach bean bear beat bed bee beef
+      been bell belt bench best bet bike bill bird bit bite black blade blank blind block blood blow blue board boat body bone book books
+      boot born both bottle bowl box boy brain brand bread break brick bridge bright bring brother brown brush build burn bus busy but buy
+      by name nail nap near neat neck need needs nest net never new news next nice night nine no noise none noon north nose not note now
+      number nut man many map mark market mask master match math may maybe meal mean meat meet melt men mess metal mile milk mind mine mint
+      minute miss mix model mom moon more morning most mother mouse mouth move much music must my zero zone zoo zip size maze lazy quiz fix
+      six exit extra relax axe tax wax fox razor dozen freeze jazz buzz example excuse exact expert explain extend jam jar jaw jet job join
+      joke joy judge juice jump june just keep key kick kind king kit kite knee knife knit knock know`.split(/\s+/).filter(Boolean);
+    const LONGER_WORDS = WORDS.filter(w => w.length >= 3);
+    const SENTENCES = [
+      'The quick brown fox jumps over the lazy dog.',
+      'Good habits are built one small practice at a time.',
+      'Keep your eyes on the screen and let your fingers find the way.',
+      'A steady rhythm will always beat a rushed burst of speed.',
+      'Every expert was once a beginner who kept practicing.',
+      'Sit up straight, relax your shoulders, and breathe.',
+      'Accuracy first, speed second, and the rest will follow.',
+      'Today I will type a little faster than I did yesterday.',
+      'Fresh tea and a quiet morning make the best practice time.',
+      'Small steps every day lead to big changes over a month.',
+      'Read the next word while your fingers finish this one.',
+      'Mistakes are useful because they show you what to practice.',
+      'Short daily sessions work better than one long session.',
+      'Let your hands rest lightly on the home row between words.',
+    ];
+    const LONG_SENTENCES = [
+      'When you stop looking at the keys, your eyes are free to read ahead, and your typing becomes smooth and fast.',
+      'The best typists are not the ones who rush; they are the ones who stay calm, keep a steady rhythm, and fix mistakes quickly.',
+      'Practice a little every day, review the keys you miss most often, and soon the keyboard will feel like a part of your hands.',
+      'A clear mind, a straight back, and relaxed wrists help you type for longer without getting tired or making careless errors.',
+    ];
+    const PUNCT_SENTENCES = [
+      'Wait, is that right? Yes, it is!',
+      "It's late; let's finish now.",
+      "Don't rush: accuracy comes first.",
+      'She said, "Type slowly, then speed up."',
+      'Ready? Set. Go!',
+      'First, relax; second, breathe; third, type.',
+      "What a day! We're almost done, aren't we?",
+    ];
+    const TIPS = [
+      'Rest your fingers on the home row. The small bumps on F and J help you find it without looking.',
+      'Keep your eyes on the text, not on the keyboard.',
+      'Relax your shoulders and keep your wrists level.',
+      'Accuracy first. Speed shows up once the mistakes stop.',
+      'Type at a steady rhythm and do not rush the hard keys.',
+      'After each key, bring your finger back to the home row.',
+    ];
+
+    // Each lesson adds keys to the ones before it. Lessons with a "kind" use their own text generator.
+    const LESSONS = [
+      { id: 'home-left',  title: 'Home row, left hand',        keys: 'asdf',  wpm: 8 },
+      { id: 'home-right', title: 'Home row, right hand',       keys: 'jkl;',  wpm: 8 },
+      { id: 'home-reach', title: 'Index finger reach',         keys: 'gh',    wpm: 10 },
+      { id: 'top-ei',     title: 'Top row: E and I',           keys: 'ei',    wpm: 10 },
+      { id: 'top-rtyu',   title: 'Top row: R T Y U',           keys: 'rtyu',  wpm: 12 },
+      { id: 'top-wopq',   title: 'Top row: W O P Q',           keys: 'wopq',  wpm: 12 },
+      { id: 'bottom-main', title: 'Bottom row: C V B N M',     keys: 'cvbnm', wpm: 14 },
+      { id: 'bottom-edge', title: 'Z, X and punctuation',      keys: 'zx,./', wpm: 14 },
+      { id: 'words',      title: 'Everyday words',             kind: 'words',     blurb: 'The words you type most', wpm: 18 },
+      { id: 'capitals',   title: 'Capital letters',            kind: 'caps',      blurb: 'Use Shift with the opposite hand', wpm: 18 },
+      { id: 'punctuation', title: 'Punctuation',               kind: 'punct',     blurb: 'Commas, quotes, questions and more', wpm: 18 },
+      { id: 'numbers',    title: 'Numbers',                    kind: 'numbers',   blurb: 'The digit row', wpm: 15 },
+      { id: 'sentences',  title: 'Whole sentences',            kind: 'sentences', blurb: 'Real sentences, start to finish', wpm: 25 },
+      { id: 'speed',      title: 'Speed builder',              kind: 'long',      blurb: 'Long passages at a steady pace', wpm: 35 },
+    ];
+    (() => { let seen = ''; LESSONS.forEach(l => { if (!l.kind) { seen += l.keys; l.allowed = seen; } }); })();
+
+    const rand = n => Math.floor(Math.random() * n);
+    const pick = list => list[rand(list.length)];
+    function shuffled(list) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function fillWords(len, make) { const out = []; let n = 0; while (n < len) { const w = make(); out.push(w); n += w.length + 1; } return out.join(' '); }
+    function joinSentences(list, len) { const out = []; let n = 0; for (const s of shuffled(list)) { out.push(s); n += s.length + 1; if (n >= len) break; } return out.join(' '); }
+    function pseudoWord(letters, must) {
+      let w = '';
+      for (let i = 3 + rand(3); i > 0; i--) w += pick(letters);
+      if (must.length && !must.some(k => w.includes(k))) w = w.slice(0, -1) + pick(must);
+      return w;
+    }
+
+    function drillForKeys(lesson, len) {
+      const letters = [...lesson.allowed].filter(c => /[a-z]/.test(c));
+      const fresh = [...lesson.keys].filter(c => /[a-z]/.test(c));
+      const marks = [...lesson.keys].filter(c => !/[a-z]/.test(c));
+      const pool = WORDS.filter(w => [...w].every(c => letters.includes(c)));
+      const withFresh = pool.filter(w => fresh.some(k => w.includes(k)));
+      const words = fresh.slice(0, 5).map(k => k + k + k);       // warm-up: one short burst per new key
+      let length = words.join(' ').length, last = '';
+      while (length < len) {
+        const useFresh = fresh.length > 0 && Math.random() < (lesson.weak ? 0.9 : 0.65);   // weak-key drills stay on target
+        const source = useFresh ? withFresh : pool;
+        const w = source.length > 3 ? pick(source) : pseudoWord(letters, useFresh ? fresh : []);
+        if (w === last) continue;
+        last = w; words.push(w); length += w.length + 1;
+      }
+      if (marks.length) {                                         // sprinkle the new punctuation in
+        let k = 0;
+        for (let i = Math.min(fresh.length, 4) + 1; i < words.length; i += 3) {
+          const m = marks[k++ % marks.length];
+          if (m === '/') { if (i + 1 < words.length) words.splice(i, 2, words[i] + '/' + words[i + 1]); }
+          else words[i] += m;
+        }
+      }
+      return words.join(' ');
+    }
+
+    function buildDrill(lesson) {
+      const len = Math.max(48, lesson.wpm * 5 + 12);
+      switch (lesson.kind) {
+        case 'words': return fillWords(len, () => pick(LONGER_WORDS));
+        case 'caps': return fillWords(len, () => { const w = pick(LONGER_WORDS); return Math.random() < 0.6 ? w[0].toUpperCase() + w.slice(1) : w; });
+        case 'punct': return joinSentences(PUNCT_SENTENCES, len);
+        case 'numbers': return fillWords(len, () => `${pick(LONGER_WORDS)} ${rand(Math.pow(10, 1 + rand(4)))}`);
+        case 'sentences': return joinSentences(SENTENCES, len);
+        case 'long': return joinSentences(LONG_SENTENCES, len);
+        default: return drillForKeys(lesson, len);
+      }
+    }
+
+    // ── Which finger presses which key ───────────────────────────
+    const FINGER_KEYS = { lp: '1qaz', lr: '2wsx', lm: '3edc', li: '45rtfgvb', ri: '67yuhjnm', rm: '8ik,', rr: '9ol.', rp: "0-p;'/", th: ' ' };
+    const FINGER_NAME = { lp: 'left pinky', lr: 'left ring finger', lm: 'left middle finger', li: 'left index finger', ri: 'right index finger',
+      rm: 'right middle finger', rr: 'right ring finger', rp: 'right pinky', th: 'thumb' };
+    const fingerOf = {};
+    for (const [finger, keys] of Object.entries(FINGER_KEYS)) for (const k of keys) fingerOf[k] = finger;
+    const SHIFT_BASE = { '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+    function keyInfo(ch) {
+      if (SHIFT_BASE[ch]) return { base: SHIFT_BASE[ch], shift: true };
+      if (/[A-Z]/.test(ch)) return { base: ch.toLowerCase(), shift: true };
+      return { base: ch, shift: false };
+    }
+
+    // ── On-screen keyboard ───────────────────────────────────────
+    const KBD_ROWS = [
+      { pad: 0, keys: '1234567890-' },
+      { pad: .5, keys: 'qwertyuiop' },
+      { pad: .75, keys: "asdfghjkl;'" },
+      { pad: 0, keys: 'zxcvbnm,./', shift: true },
+    ];
+    const kbdEls = new Map();
+    function buildKeyboard() {
+      const kbd = $('kbd');
+      const cap = (row, id, label, w, cls) => {
+        const el = document.createElement('span');
+        el.className = 'kcap' + (cls ? ' ' + cls : '');
+        el.textContent = label;
+        if (w) el.style.setProperty('--w', w);
+        kbdEls.set(id, el); row.appendChild(el);
+        return el;
+      };
+      const gap = (row, w) => { const g = document.createElement('span'); g.className = 'kgap'; g.style.setProperty('--w', w); row.appendChild(g); };
+      KBD_ROWS.forEach(def => {
+        const row = document.createElement('div'); row.className = 'kbd-row';
+        if (def.pad) gap(row, def.pad);
+        if (def.shift) cap(row, 'shift-l', 'shift', 1.7, 'mod');
+        [...def.keys].forEach(k => cap(row, k, k, 0, k === 'f' || k === 'j' ? 'home' : ''));
+        if (def.shift) cap(row, 'shift-r', 'shift', 1.7, 'mod');
+        kbd.appendChild(row);
+      });
+      const last = document.createElement('div'); last.className = 'kbd-row';
+      gap(last, 3.4); cap(last, ' ', 'space', 6.4, 'mod');
+      kbd.appendChild(last);
+    }
+    buildKeyboard();
+
+    function showNextKey() {
+      kbdEls.forEach(el => el.classList.remove('next'));
+      const hint = $('finger-hint');
+      hint.textContent = '';
+      if (!learn.lesson || isCompleted) return;
+      const typed = inputField.value;
+      if (!targetText.startsWith(typed)) { hint.textContent = 'Typo. Press Backspace, then try that key again.'; return; }
+      const ch = targetText[typed.length];
+      if (ch === undefined) return;
+      const { base, shift } = keyInfo(ch);
+      kbdEls.get(base)?.classList.add('next');
+      const finger = fingerOf[base];
+      if (ch === ' ') hint.textContent = 'Space bar · either thumb';
+      else if (shift) {
+        const side = finger && finger[0] === 'l' ? 'r' : 'l';       // Shift is held by the opposite hand
+        kbdEls.get('shift-' + side)?.classList.add('next');
+        hint.textContent = `${ch} · hold ${side === 'l' ? 'left' : 'right'} Shift with your ${side === 'l' ? 'left' : 'right'} pinky, then press ${base.toUpperCase()} with your ${FINGER_NAME[finger]}`;
+      } else hint.textContent = `${ch.toUpperCase()} · ${FINGER_NAME[finger] || 'any finger'}`;
+    }
+    function flashKey(ch, ok) {
+      const el = kbdEls.get(keyInfo(ch).base);
+      if (!el) return;
+      const cls = ok ? 'hit' : 'miss';
+      el.classList.remove('hit', 'miss'); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 160);
+    }
+
+    // ── Per-key accuracy (collected in races and lessons) ────────
+    let keyStats = store.get('typing.keys', {});
+    let keySaveTimer = null;
+    const saveKeys = () => store.set('typing.keys', keyStats);
+    function trackKey(expected, ok) {
+      if (expected === undefined || expected === ' ') return;
+      const base = keyInfo(expected).base;
+      const s = (keyStats[base] ||= [0, 0]);
+      s[0]++; if (!ok) s[1]++;
+      if (s[0] > 400) { s[0] = Math.round(s[0] / 2); s[1] = Math.round(s[1] / 2); }   // old habits fade
+      if (learn.lesson) { const r = (learn.runMiss[base] ||= [0, 0]); r[0]++; if (!ok) r[1]++; }
+      clearTimeout(keySaveTimer); keySaveTimer = setTimeout(saveKeys, 1000);
+    }
+    addEventListener('pagehide', saveKeys);
+    function weakKeys(limit = 5) {
+      return Object.entries(keyStats)
+        .filter(([, [n, miss]]) => n >= 10 && miss / n >= 0.06)
+        .map(([ch, [n, miss]]) => ({ ch, rate: miss / n }))
+        .sort((a, b) => b.rate - a.rate).slice(0, limit);
+    }
+    function weakLesson() {
+      return { id: 'weak', weak: true, title: 'Weak-key practice', allowed: 'abcdefghijklmnopqrstuvwxyz', wpm: 14,
+        keys: weakKeys(6).map(w => w.ch).join('') };
+    }
+
+    // ── Progress ─────────────────────────────────────────────────
+    let progress = store.get('typing.lessons', {});
+    const lessonStars = id => progress[id]?.stars || 0;
+    const nextLesson = () => LESSONS.find(l => !lessonStars(l.id));
+    const starMarkup = n => [1, 2, 3].map(i => `<span class="${i <= n ? 'on' : 'off'}">${i <= n ? '★' : '☆'}</span>`).join('');
+    function starsFor(lesson, s) {
+      if (s.accuracy < 95 || s.wpm < lesson.wpm) return 0;
+      if (s.accuracy >= 99 && s.wpm >= Math.round(lesson.wpm * 1.5)) return 3;
+      if (s.accuracy >= 97 && s.wpm >= Math.round(lesson.wpm * 1.25)) return 2;
+      return 1;
+    }
+
+    function renderWeak() {
+      const weak = weakKeys();
+      $('weak-keys').innerHTML = weak.length
+        ? `<div class="weak-list"><span class="weak-label">Your weakest keys</span>${weak.map(w => `<span class="weak-key"><kbd>${escapeHtml(w.ch)}</kbd>${Math.round(w.rate * 100)}% missed</span>`).join('')}</div><button class="key key-primary" id="weak-practice" type="button">Practice weak keys</button>`
+        : '<p class="empty">Race or finish a lesson, and the keys you miss most show up here.</p>';
+    }
+    function renderLessonHome() {
+      const next = nextLesson();
+      $('learn-progress').textContent = `${LESSONS.filter(l => lessonStars(l.id)).length} of ${LESSONS.length} lessons passed`;
+      $('lesson-grid').innerHTML = LESSONS.map((l, i) => {
+        const n = lessonStars(l.id);
+        const keys = l.keys ? [...l.keys].map(k => `<kbd>${escapeHtml(k)}</kbd>`).join('') : escapeHtml(l.blurb);
+        return `<li><button class="key lesson-card${next === l ? ' next' : ''}" type="button" data-lesson="${l.id}"><span class="lesson-step">Lesson ${i + 1}</span><span class="lesson-name">${escapeHtml(l.title)}</span><span class="lesson-keys">${keys}</span><span class="lesson-meta"><span>${next === l ? '<b class="up-next">Up next</b> · ' : ''}${l.wpm} wpm</span><span class="stars" role="img" aria-label="${n} of 3 stars">${starMarkup(n)}</span></span></button></li>`;
+      }).join('');
+    }
+
+    // ── Views ────────────────────────────────────────────────────
+    function setLearnView(view) {   // 'home', 'run' or null (back to races)
+      document.body.classList.toggle('in-learn', !!view);
+      document.body.classList.toggle('learn-run', view === 'run');
+      $('learn-home').hidden = view !== 'home';
+      $('learn-bar').hidden = view !== 'run';
+      $('kbd-wrap').hidden = view !== 'run';
+      $('learn-toggle').textContent = view ? 'Back to races' : 'Type faster';
+    }
+    function openLearn() {
+      if (activeRace && !confirm('This leaves your current race room. Continue?')) return;
+      if (activeRace) leaveRace(false);
+      learn.active = true; learn.lesson = null;
+      $('lesson-result').classList.remove('visible');
+      actionReset();
+      renderWeak(); renderLessonHome();
+      setLearnView('home');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    function closeLearn() {
+      saveKeys();
+      learn.active = false; learn.lesson = null;
+      setLearnView(null);
+      $('lesson-result').classList.remove('visible');
+      actionRegenerate();
+    }
+    function startLesson(lesson) {
+      learn.active = true; learn.lesson = lesson; learn.runMiss = {};
+      $('lesson-title').textContent = lesson.title;
+      $('lesson-goal').textContent = lesson.weak ? 'Goal: 95% accuracy' : `Goal: ${lesson.wpm} wpm at 95% accuracy`;
+      $('lesson-tip').textContent = pick(TIPS);
+      kbdEls.forEach((el, id) => el.classList.toggle('new', id.length === 1 && !!lesson.keys && lesson.keys.includes(id)));
+      setQuote(buildDrill(lesson), '');
+      quoteCard.classList.remove('locked');
+      $('lesson-result').classList.remove('visible');
+      setLearnView('run');
+      actionReset();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    function coachNote(lesson, stats, stars) {
+      const parts = [];
+      if (stats.accuracy < 90) parts.push('Accuracy comes first. Slow down until every key lands cleanly; speed arrives on its own.');
+      else if (stats.accuracy < 95) parts.push('Almost there. Aim for 95% accuracy: a little slower and cleaner will get you through.');
+      else if (!lesson.weak && stats.wpm < lesson.wpm) parts.push(`Clean typing. Now pick up the pace: you need ${lesson.wpm} wpm and typed ${stats.wpm}. Keep your eyes on the text, not the keys.`);
+      else if (stars === 3) parts.push('Excellent. Fast and clean. Time for the next lesson.');
+      else if (stars === 2) parts.push('Strong run. For three stars, reach 99% accuracy at a higher speed.');
+      else parts.push('You passed. Run it again for more stars, or move on.');
+      const worst = Object.entries(learn.runMiss).filter(([, v]) => v[1] > 0).sort((a, b) => b[1][1] - a[1][1]).slice(0, 3);
+      if (worst.length) parts.push('Keys to watch: ' + worst.map(([k]) => `${k.toUpperCase()} (${FINGER_NAME[fingerOf[k]] || 'any finger'})`).join(', ') + '.');
+      return parts.join(' ');
+    }
+    function finishLesson(stats) {
+      const lesson = learn.lesson;
+      showNextKey();
+      saveKeys();
+      const stars = lesson.weak ? (stats.accuracy >= 95 ? 1 : 0) : starsFor(lesson, stats);
+      const passed = stars > 0;
+      if (!lesson.weak) {
+        const rec = progress[lesson.id] || { stars: 0, wpm: 0, acc: 0, tries: 0 };
+        rec.tries++; rec.stars = Math.max(rec.stars, stars); rec.wpm = Math.max(rec.wpm, stats.wpm); rec.acc = Math.max(rec.acc, stats.accuracy);
+        progress[lesson.id] = rec;
+        store.set('typing.lessons', progress);
+      }
+      $('lr-title').textContent = !passed ? 'Not yet. Try once more' : lesson.weak ? 'Good work' : stars === 3 ? 'Perfect run' : 'Lesson passed';
+      $('lr-stars').innerHTML = lesson.weak ? '' : starMarkup(stars);
+      $('lr-stars').setAttribute('aria-label', `${stars} of 3 stars`);
+      ['lr-wpm', 'lr-acc', 'lr-err', 'lr-time'].forEach(id => { $(id).textContent = '0'; });
+      countUp($('lr-wpm'), stats.wpm); countUp($('lr-acc'), stats.accuracy);
+      countUp($('lr-err'), mistakes, 0, 500); countUp($('lr-time'), stats.elapsed, 1);
+      $('lr-coach').textContent = coachNote(lesson, stats, stars);
+      learn.next = !lesson.weak && passed ? LESSONS[LESSONS.indexOf(lesson) + 1] || null : null;
+      $('lr-next').hidden = !learn.next;
+      const card = $('lesson-result');
+      card.classList.add('visible');
+      if (!reduceMotion) card.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      $('lr-next').hidden ? $('lr-retry').focus({ preventScroll: true }) : $('lr-next').focus({ preventScroll: true });
+    }
+
+    $('learn-toggle').addEventListener('click', () => (learn.active ? closeLearn() : openLearn()));
+    $('learn-mode').addEventListener('click', openLearn);
+    $('lesson-back').addEventListener('click', openLearn);
+    $('lr-all').addEventListener('click', openLearn);
+    $('lr-retry').addEventListener('click', () => startLesson(learn.lesson));
+    $('lr-next').addEventListener('click', () => learn.next && startLesson(learn.next));
+    $('lesson-grid').addEventListener('click', e => {
+      const card = e.target.closest('[data-lesson]');
+      if (card) startLesson(LESSONS.find(l => l.id === card.dataset.lesson));
+    });
+    $('weak-keys').addEventListener('click', e => { if (e.target.closest('#weak-practice')) startLesson(weakLesson()); });
+    $('reset-learn').addEventListener('click', () => {
+      if (!confirm('Reset all lesson progress and key statistics on this device?')) return;
+      progress = {}; keyStats = {};
+      store.set('typing.lessons', progress); saveKeys();
+      renderWeak(); renderLessonHome();
+    });
+
     // ── Keyboard shortcuts ───────────────────────────────────────
     document.addEventListener('keydown', e => {
       const tag = document.activeElement?.tagName;
@@ -981,10 +1450,14 @@
       if (e.key === 'Escape' && document.activeElement === inputField) { actionReset(); return; }
       if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
       // During a live race, any typing key jumps back into the quote.
-      if (raceStarted && !isCompleted && e.key.length === 1) { inputField.focus(); return; }
+      if ((raceStarted || learn.lesson) && !isCompleted && e.key.length === 1) { inputField.focus(); return; }
       const key = e.key.toLowerCase();
-      if (key === 'r') { e.preventDefault(); pressKey($('retry-btn')); actionReset(); }
-      else if (key === 'g') { e.preventDefault(); actionRegenerate(); }
+      if (key === 'r') {
+        e.preventDefault();
+        if (learn.lesson) { pressKey($('lr-retry')); startLesson(learn.lesson); }
+        else { pressKey($('retry-btn')); actionReset(); }
+      }
+      else if (key === 'g') { e.preventDefault(); if (!learn.active) actionRegenerate(); }
       else if (key === 'd') { e.preventDefault(); pressKey($('theme-toggle')); $('theme-toggle').click(); }
     });
 

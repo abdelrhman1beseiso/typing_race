@@ -48,6 +48,17 @@ touch /var/www/<username>_pythonanywhere_com_wsgi.py   # reload the site
 - Add a daily scheduled task to delete old rooms (saved results are kept):
   `cd ~/<project folder> && python manage.py cleanup_rooms`
 
+## Type Faster (typing lessons)
+
+The **Type faster** button opens a 14-lesson course: home row, top row, bottom row, everyday words,
+capitals, punctuation, numbers, then whole sentences. Each lesson shows an on-screen keyboard that lights
+the next key and names the finger to use, and ends with a coach note. Reach the goal speed at 95% accuracy
+to pass; 97% / 99% accuracy at higher speeds earns 2 and 3 stars. Every race and lesson also records which
+keys you miss, and **Practice weak keys** builds a drill from them.
+
+Lesson progress and key statistics are stored in the browser (`localStorage`: `typing.lessons`,
+`typing.keys`), so no database change is needed. Lessons never affect leaderboards or personal bests.
+
 ## Keybindings (same as the original Textual app)
 
 | Key | Action |
