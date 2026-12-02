@@ -59,6 +59,15 @@ keys you miss, and **Practice weak keys** builds a drill from them.
 Lesson progress and key statistics are stored in the browser (`localStorage`: `typing.lessons`,
 `typing.keys`), so no database change is needed. Lessons never affect leaderboards or personal bests.
 
+### Finger guide and sound
+
+Starting a lesson first shows an animated pair of hands settling onto the home row: each finger lands on
+its key (A S D F, J K L ;) with a tick that rises in pitch, then both thumbs rest by Space. Press
+**Enter** or **Start typing** to begin, **Watch again** to replay, or use **Finger guide** inside a lesson.
+Untick "Show before every lesson" to skip it. While typing a lesson there is a soft tick per key and a low
+thud for a mistake; **Sound on/off** is remembered in the browser (`typing.sound`). The sounds are
+synthesized with the Web Audio API, so no audio files are needed.
+
 ## Keybindings (same as the original Textual app)
 
 | Key | Action |
