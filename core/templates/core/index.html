@@ -307,10 +307,20 @@
     #hands-svg .gk.on .ripple { animation:ripple .55s ease-out; }
     @keyframes ripple { from { opacity:.9; transform:scale(.4); } to { opacity:0; transform:scale(2.6); } }
     #hands-svg .hand { opacity:0; transform:translateY(90px); transition:opacity .5s ease, transform .75s cubic-bezier(.2,.9,.3,1.08); }
-    #hands-svg.in .hand { opacity:.93; transform:none; }
-    #hands-svg .palm { fill:var(--hand); }
-    #hands-svg .part { fill:var(--hand); transform-origin:0 0; transform:scaleY(.8); transition:transform .3s cubic-bezier(.3,1.7,.5,1), fill .2s ease; }
-    #hands-svg .part.down { transform:scaleY(1); fill:var(--fc); }
+    #hands-svg.in .hand { opacity:1; transform:none; }
+    #hands-svg { --skin:#eea98a; --sleeve:#6cb6d8; }
+    html.dark #hands-svg { --sleeve:#4f86a8; }
+    #hands-svg .sleeve { fill:var(--sleeve); }
+    
+    #hands-svg .palm, #hands-svg .fbody { fill:var(--skin); transition:fill .25s ease; }
+    #hands-svg .crease { display:none; fill:none; stroke:color-mix(in srgb, var(--skin) 62%, #000); stroke-width:2; stroke-linecap:round; opacity:.55; }
+    #hands-svg .nail { fill:color-mix(in srgb, var(--skin) 45%, #fff); transition:fill .2s ease; }
+    #hands-svg .part { transform-origin:0 0; transform:scaleY(.8); transition:transform .3s cubic-bezier(.3,1.7,.5,1); }
+    #hands-svg .part.down { transform:scaleY(1); }
+    #hands-svg .part.down .nail { fill:var(--fc); stroke:color-mix(in srgb, var(--fc) 60%, #000); stroke-width:1.5; }
+    .skins { display:inline-flex; gap:.45rem; align-items:center; }
+    .skin-btn { width:1.3rem; height:1.3rem; border-radius:50%; border:2px solid transparent; background:var(--s); cursor:pointer; box-shadow:0 0 0 1px var(--key-side); }
+    .skin-btn[aria-pressed="true"] { border-color:var(--key); box-shadow:0 0 0 2.5px var(--accent); }
     .hands-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem 1rem; }
     .hands-auto { margin-left:auto; display:inline-flex; align-items:center; gap:.5rem; color:var(--muted); font-weight:600; font-size:.9rem; cursor:pointer; }
     .hands-auto input { accent-color:var(--accent); width:1rem; height:1rem; }
@@ -435,11 +445,17 @@
         <p id="hands-line" class="hands-line"></p>
         <p id="hands-note" class="hands-note"></p>
       </div>
-      <svg id="hands-svg" viewBox="0 0 760 330" role="img" aria-label="Both hands resting on the keyboard: left pinky, ring, middle and index fingers on A, S, D and F; right index, middle, ring and pinky on J, K, L and semicolon; thumbs by the space bar."></svg>
+      <svg id="hands-svg" viewBox="0 0 760 380" role="img" aria-label="Both hands resting on the keyboard: left pinky, ring, middle and index fingers on A, S, D and F; right index, middle, ring and pinky on J, K, L and semicolon; thumbs by the space bar."></svg>
       <div class="hands-actions">
         <button id="hands-start" class="key key-primary" type="button">Start typing <kbd>Enter</kbd></button>
         <button id="hands-replay" class="key" type="button">Watch again</button>
         <button class="text-btn sound-btn" type="button" aria-pressed="true">Sound on</button>
+        <span class="skins" role="group" aria-label="Hand colour">
+          <button class="skin-btn" type="button" data-skin="light" aria-label="Light skin" style="--s:#f6cdb3"></button>
+          <button class="skin-btn" type="button" data-skin="medium" aria-label="Medium skin" style="--s:#eea98a"></button>
+          <button class="skin-btn" type="button" data-skin="tan" aria-label="Tan skin" style="--s:#c98a62"></button>
+          <button class="skin-btn" type="button" data-skin="deep" aria-label="Deep skin" style="--s:#8a5636"></button>
+        </span>
         <label class="hands-auto"><input id="hands-auto" type="checkbox" checked> Show before every lesson</label>
       </div>
     </section>
@@ -1390,24 +1406,36 @@
     // ── Finger guide: hands settle on the home row, one tick per finger ──
     const FINGER_HUE = { lp: 'pinky', lr: 'ring', lm: 'middle', li: 'index', ri: 'index', rm: 'middle', rr: 'ring', rp: 'pinky', th: 'thumb' };
     const GUIDE_FINGERS = [
-      { id: 'lp', key: 'a', tip: [130, 100], knuckle: [147, 214], w: 22, say: 'Left pinky on A' },
-      { id: 'lr', key: 's', tip: [188, 100], knuckle: [193, 200], w: 25, say: 'Left ring finger on S' },
-      { id: 'lm', key: 'd', tip: [246, 100], knuckle: [241, 194], w: 26, say: 'Left middle finger on D' },
-      { id: 'li', key: 'f', tip: [304, 100], knuckle: [289, 200], w: 26, say: 'Left index finger on F. Feel for the little bump' },
-      { id: 'ri', key: 'j', tip: [478, 100], knuckle: [493, 200], w: 26, say: 'Right index finger on J. Feel for the little bump' },
-      { id: 'rm', key: 'k', tip: [536, 100], knuckle: [541, 194], w: 26, say: 'Right middle finger on K' },
-      { id: 'rr', key: 'l', tip: [594, 100], knuckle: [589, 200], w: 25, say: 'Right ring finger on L' },
-      { id: 'rp', key: ';', tip: [652, 100], knuckle: [635, 214], w: 22, say: 'Right pinky on ;' },
+      { id: 'lp', key: 'a', tip: [130, 100], knuckle: [147, 214], w: 17, say: 'Left pinky on A' },
+      { id: 'lr', key: 's', tip: [188, 100], knuckle: [193, 200], w: 19, say: 'Left ring finger on S' },
+      { id: 'lm', key: 'd', tip: [246, 100], knuckle: [241, 194], w: 20, say: 'Left middle finger on D' },
+      { id: 'li', key: 'f', tip: [304, 100], knuckle: [289, 200], w: 20, say: 'Left index finger on F. Feel for the little bump' },
+      { id: 'ri', key: 'j', tip: [478, 100], knuckle: [493, 200], w: 20, say: 'Right index finger on J. Feel for the little bump' },
+      { id: 'rm', key: 'k', tip: [536, 100], knuckle: [541, 194], w: 20, say: 'Right middle finger on K' },
+      { id: 'rr', key: 'l', tip: [594, 100], knuckle: [589, 200], w: 19, say: 'Right ring finger on L' },
+      { id: 'rp', key: ';', tip: [652, 100], knuckle: [635, 214], w: 17, say: 'Right pinky on ;' },
     ];
-    const GUIDE_THUMBS = [{ id: 'lt', tip: [372, 226], base: [300, 292] }, { id: 'rt', tip: [444, 226], base: [476, 292] }];
+    const GUIDE_THUMBS = [{ id: 'lt', tip: [370, 228], base: [322, 276] }, { id: 'rt', tip: [446, 228], base: [454, 276] }];
     const REST_KEYS = 'asdfjkl;';
     let handsOpen = false, handsBuilt = false, handsTimers = [];
     let handsAuto = store.get('typing.handsGuide', true);
 
-    function guidePart(id, base, tip, w, hue) {
+    function guidePart(id, base, tip, w, hue, thumb) {
       const dx = tip[0] - base[0], dy = tip[1] - base[1], len = Math.hypot(dx, dy), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
-      return `<g transform="translate(${base[0]} ${base[1]}) rotate(${ang.toFixed(1)})"><rect class="part" data-part="${id}" x="${-w / 2}" y="${(-len).toFixed(1)}" width="${w}" height="${(len + 46).toFixed(1)}" rx="${w / 2}" style="--fc:var(--fc-${hue})"/></g>`;
+      const wt = w * .86, r = wt / 2, top = -len + r, f = n => n.toFixed(1);
+      const body = `M${f(-w / 2)} 48 L${f(-wt / 2)} ${f(top)} A${f(r)} ${f(r * 1.12)} 0 0 1 ${f(wt / 2)} ${f(top)} L${f(w / 2)} 48 Z`;
+      const joints = (thumb ? [.55] : [.36, .62]).map(t => `<path class="crease" d="M${f(-w * .26)} ${f(-len * t)} Q0 ${f(-len * t + 3)} ${f(w * .26)} ${f(-len * t)}"/>`).join('');
+      const nail = `<rect class="nail" x="${f(-wt * .3)}" y="${f(-len + 4)}" width="${f(wt * .6)}" height="${f(wt * .66)}" rx="${f(wt * .24)}"/>`;
+      return `<g transform="translate(${base[0]} ${base[1]}) rotate(${ang.toFixed(1)})"><g class="part" data-part="${id}" style="--fc:var(--fc-${hue})"><path class="fbody" d="${body}"/>${joints}${nail}</g></g>`;
     }
+    function shapePath(x0, w, flip, pts) {      // pts are [u, y] pairs in a 0..1 width; flip mirrors for the right hand
+      const X = u => (x0 + (flip ? 1 - u : u) * w).toFixed(1);
+      return pts.map(([c, ...n]) => (c === 'L' || c === 'M') ? `${c}${X(n[0])} ${n[1]}` : `C${X(n[0])} ${n[1]} ${X(n[2])} ${n[3]} ${X(n[4])} ${n[5]}`).join(' ') + ' Z';
+    }
+    // flat palm that narrows into a wrist, then a sleeve that flares outward and runs off the bottom
+    const PALM = [['M', 0, 238], ['C', 0, 208, .06, 194, .24, 190], ['L', .8, 188], ['C', .95, 188, 1.02, 204, 1.02, 236],
+      ['C', 1.02, 262, .88, 284, .76, 304], ['L', .74, 340], ['L', .18, 340], ['L', .2, 304], ['C', .1, 284, 0, 262, 0, 238]];
+    const SLEEVE = [['M', .1, 320], ['L', .82, 320], ['L', .98, 400], ['L', -.08, 400]];
     function buildHands() {
       const keys = [];
       const row = (x0, y, chars) => [...chars].forEach((ch, i) => keys.push({ ch, x: x0 + i * 58, y, w: 52 }));
@@ -1420,7 +1448,7 @@
       }).join('');
       const left = GUIDE_FINGERS.slice(0, 4), right = GUIDE_FINGERS.slice(4);
       const hand = (id, palmX, palmW, fingers, thumb) =>
-        `<g class="hand" data-hand="${id}">${fingers.map(f => guidePart(f.id, f.knuckle, f.tip, f.w, FINGER_HUE[f.id])).join('')}${guidePart(thumb.id, thumb.base, thumb.tip, 28, 'thumb')}<rect class="palm" x="${palmX}" y="190" width="${palmW}" height="160" rx="46"/></g>`;
+        `<g class="hand" data-hand="${id}">${fingers.map(f => guidePart(f.id, f.knuckle, f.tip, f.w, FINGER_HUE[f.id])).join('')}${guidePart(thumb.id, thumb.base, thumb.tip, 28, 'thumb', true)}<path class="palm" d="${shapePath(palmX, palmW, id === 'r', PALM)}"/><path class="sleeve" d="${shapePath(palmX, palmW, id === 'r', SLEEVE)}"/></g>`;
       $('hands-svg').innerHTML = keyMarkup + hand('l', 122, 192, left, GUIDE_THUMBS[0]) + hand('r', 468, 190, right, GUIDE_THUMBS[1]);
       handsBuilt = true;
     }
@@ -1482,6 +1510,15 @@
       inputField.disabled = false; inputField.focus();
       showNextKey();
     }
+    const SKINS = { light: '#f6cdb3', medium: '#eea98a', tan: '#c98a62', deep: '#8a5636' };
+    function setSkin(name) {
+      if (!SKINS[name]) name = 'medium';
+      $('hands-svg').style.setProperty('--skin', SKINS[name]);
+      document.querySelectorAll('.skin-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === name)));
+      store.set('typing.skin', name);
+    }
+    document.querySelectorAll('.skin-btn').forEach(b => b.addEventListener('click', () => setSkin(b.dataset.skin)));
+    setSkin(store.get('typing.skin', 'medium'));
     $('hands-start').addEventListener('click', beginTyping);
     $('hands-replay').addEventListener('click', playHands);
     $('hands-auto').addEventListener('change', e => { handsAuto = e.target.checked; store.set('typing.handsGuide', handsAuto); });
